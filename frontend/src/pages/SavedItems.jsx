@@ -1,84 +1,22 @@
-import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Bookmark, Copy } from "lucide-react";
-import { AuthContext } from "../App";
-import { Button } from "../components/ui/button";
-import { learningAPI } from "../services/api";
-import { toast } from "sonner";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import CodeCard from '../components/CodeCard.jsx';
+import { EmptyState, ErrorNote, Skeleton } from '../components/Skeleton.jsx';
+import { learnAPI, errorMessage } from '../services/api.js';
+import { setPageTitle } from '../lib/site.js';
 
 export default function SavedItems() {
-  const { user } = useContext(AuthContext);
-  const [items, setItems] = useState([]);
-
-  useEffect(() => {
-    if (!user) return;
-    learningAPI.saved().then((response) => setItems(response.data.data)).catch(() => setItems([]));
-  }, [user]);
-
-  if (!user) {
-    return (
-      <div className="py-12 max-w-xl mx-auto">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-primary mb-6">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Home
-        </Link>
-        <div className="learning-card bg-card rounded-xl p-6 text-center">
-          <Bookmark className="h-8 w-8 text-primary mx-auto mb-3" />
-          <h1 className="text-2xl font-bold mb-2">Login to See Saved Items</h1>
-          <p className="text-sm text-ink-soft mb-5">
-            Saved snippets belong to your personal CodeCache account.
-          </p>
-          <Button asChild>
-            <Link to="/login">Login</Link>
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
+  const [items, setItems] = useState(null); const [err, setErr] = useState('');
+  useEffect(() => { setPageTitle('Saved'); learnAPI.saved().then(setItems).catch(e => setErr(errorMessage(e))); }, []);
   return (
-    <div className="py-8 md:py-12">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-primary mb-6">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to Home
-      </Link>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Saved Items</h1>
-        <p className="text-sm text-ink-soft mt-1">{items.length} snippets in your library</p>
-      </div>
-      {items.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <article key={item.id} className="learning-card bg-card rounded-xl overflow-hidden">
-              <div className="border-b border-border bg-muted px-4 py-3">
-                <p className="text-sm font-bold truncate">{item.title}</p>
-                <p className="text-xs text-ink-faint">{item.language} · {item.category}</p>
-              </div>
-              <div className="p-4">
-                <pre className="code-block max-h-64 text-xs whitespace-pre-wrap">{item.code}</pre>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-3 w-full gap-2"
-                  onClick={() => {
-                    navigator.clipboard.writeText(item.code);
-                    toast.success("Snippet copied");
-                  }}
-                >
-                  <Copy className="h-4 w-4" />
-                  Copy
-                </Button>
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div className="learning-card bg-card rounded-xl p-8 text-center">
-          <Bookmark className="h-8 w-8 text-primary mx-auto mb-3" />
-          <h2 className="text-xl font-bold mb-2">No saved snippets yet</h2>
-          <p className="text-sm text-ink-soft">Open a language page and save useful examples.</p>
-        </div>
-      )}
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      <h1 className="text-3xl font-bold">Saved snippets</h1>
+      {err && <div className="mt-6"><ErrorNote message={err} /></div>}
+      {!items && !err && <div className="mt-6 space-y-4"><Skeleton className="h-32" /><Skeleton className="h-32" /></div>}
+      {items?.length === 0 && <div className="mt-8"><EmptyState title="Nothing saved yet" hint="Bookmark a snippet to find it here." action={<Link to="/" className="btn-primary">Browse languages</Link>} /></div>}
+      <ul className="mt-6 space-y-6">{items?.map(i => (
+        <li key={i.id}><p className="mb-1 text-sm text-muted"><Link className="font-medium text-brand underline" to={`/language/${i.slug}#${i.id}`}>{i.language}</Link> · {i.category}</p>
+          <CodeCard id={i.id} title={i.title} code={i.code} language={i.slug} saved onSavedChange={(id, on) => !on && setItems(v => v.filter(x => x.id !== id))} /></li>))}</ul>
     </div>
   );
 }
