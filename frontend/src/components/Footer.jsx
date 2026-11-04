@@ -1,199 +1,78 @@
-﻿import { Link } from "react-router-dom";
-import {
-  Code2,
-  Github,
-  Linkedin,
-  Instagram,
-  Globe,
-  Facebook,
-  Mail,
-  Home,
-  Search,
-  BookOpen,
-  Brain,
-} from "lucide-react";
+import { Link } from 'react-router-dom';
+import { BookOpen, Github, Globe2, Home, Instagram, Linkedin, Mail, Search } from 'lucide-react';
+import Logo from './Logo.jsx';
+import { SITE } from '../lib/site.js';
 
-const socialLinks = [
-  {
-    label: "GitHub",
-    value: "github.com/ShoaibSikder",
-    href: "https://github.com/ShoaibSikder",
-    icon: Github,
-  },
-  {
-    label: "LinkedIn",
-    value: "linkedin.com/in/md-shoaib-sikder-232abb3b3",
-    href: "https://www.linkedin.com/in/md-shoaib-sikder-232abb3b3/",
-    icon: Linkedin,
-  },
-  {
-    label: "Instagram",
-    value: "instagram.com/shoaibsikder0",
-    href: "https://www.instagram.com/shoaibsikder0",
-    icon: Instagram,
-  },
-  {
-    label: "Website",
-    value: "shoaibsikderportfolio.vercel.app",
-    href: "https://shoaibsikderportfolio.vercel.app",
-    icon: Globe,
-  },
-  {
-    label: "Facebook",
-    value: "facebook.com/shoaib.sikder.35",
-    href: "https://www.facebook.com/shoaib.sikder.35",
-    icon: Facebook,
-  },
-  {
-    label: "Email",
-    value: "shoaibsikder0@gmail.com",
-    href: "mailto:shoaibsikder0@gmail.com",
-    icon: Mail,
-  },
+const TAGS = ['React', 'Tailwind CSS', 'Node.js', 'PostgreSQL'];
+const CONNECT = [
+  ['GitHub', Github, 'https://github.com/ShoaibSikder'],
+  ['LinkedIn', Linkedin, 'https://www.linkedin.com/in/md-shoaib-sikder-232abb3b3/'],
+  ['Instagram', Instagram, 'https://www.instagram.com/shoaibsikder0'],
+  ['Website', Globe2, 'https://shoaibsikderportfolio.vercel.app'],
 ];
-
-const readmeBadges = [
-  ["React", "blue"],
-  ["JavaScript", "yellow"],
-  ["Python", "pink"],
-  ["Django", "green"],
-  ["Tailwind CSS", "cyan"],
-  ["PostgreSQL", "orange"],
+const RESOURCES = [
+  ['Home', Home, '/'],
+  ['Browse Languages', BookOpen, '/#languages'],
+  ['Search Snippets', Search, '/search'],
+  ['Learning & Practice', BookOpen, '/learn'],
 ];
-
-const footerLinks = [
-  { label: "Home", to: "/", icon: Home },
-  { label: "Browse Languages", to: "/#languages", icon: BookOpen },
-  { label: "Search Snippets", to: "/search", icon: Search },
-  { label: "Practice Quizzes", to: "/#languages", icon: Brain },
+const DEVELOPER_LINKS = [
+  ['Portfolio', Globe2, 'https://shoaibsikderportfolio.vercel.app'],
+  ['Email', Mail, 'mailto:shoaibsikder0@gmail.com'],
+  ['LinkedIn', Linkedin, 'https://www.linkedin.com/in/md-shoaib-sikder-232abb3b3/'],
+  ['GitHub', Github, 'https://github.com/ShoaibSikder'],
 ];
-
-const badgeColors = {
-  blue: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  yellow:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  pink: "bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300",
-  green: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-  cyan: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300",
-  orange:
-    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-};
+const row = 'flex min-h-[40px] items-center gap-2.5 text-[15px] text-muted transition-colors hover:text-brand';
+const heading = 'mb-4 text-xs font-bold tracking-[0.14em] text-ink';
 
 export default function Footer() {
-  const year = new Date().getFullYear();
   return (
-    <footer className="mt-16 bg-card border-t border-border">
-      <div className="container mx-auto max-w-[1800px] px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
-          {/* Brand */}
+    <footer className="border-t border-line bg-surface text-ink">
+      <div className="mx-auto max-w-6xl px-4 pb-8 pt-12 sm:px-6">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="brand-mark w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-sm">
-                <Code2 className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <div>
-                <div className="text-base font-bold leading-tight">
-                  <span>Code</span>
-                  <span className="text-primary dark:text-red-400">Cache</span>
-                </div>
-                <div className="text-[10px] text-ink font-bold leading-none">
-                  The Fastest Way to Recall Code
-                </div>
-              </div>
-            </div>
-            <p className="text-sm text-ink-soft leading-relaxed mb-5">
-              Curated, editable code snippets for modern developers. Copy, run,
-              and ship faster.
-            </p>
-            {/* Tech Badges */}
-            <div className="flex flex-wrap gap-1.5">
-              {readmeBadges.map(([name, color]) => (
-                <span
-                  key={name}
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${badgeColors[color] || badgeColors.blue}`}
-                >
-                  {name}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Social Links */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest mb-4 text-foreground">
-              Connect
-            </h4>
-            <ul className="space-y-2.5">
-              {socialLinks.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-sm text-ink-soft hover:text-primary transition-colors group"
-                  >
-                    <link.icon className="h-3.5 w-3.5" />
-                    <span className="transition-transform">{link.label}</span>
-                  </a>
-                </li>
-              ))}
+            <Link to="/" aria-label="CodeCache home"><Logo sub={SITE.tagline} /></Link>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-muted">{SITE.blurb}</p>
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Built with">
+              {TAGS.map((tag) => <li key={tag} className="rounded-md border border-line bg-bg px-2.5 py-1 text-xs font-medium text-muted">{tag}</li>)}
             </ul>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest mb-4 text-foreground">
-              Resources
-            </h4>
-            <ul className="space-y-2.5">
-              {footerLinks.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    to={item.to}
-                    className="text-sm text-ink-soft hover:text-primary transition-colors group inline-flex items-center gap-2"
-                  >
-                    <item.icon className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span className="transition-transform">{item.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Developer */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest mb-4 text-foreground">
-              Developer
-            </h4>
-            <p className="text-sm text-ink-soft mb-3">
-              Made with 💕 by{" "}
-              <a
-                href="https://shoaibsikderportfolio.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline font-medium"
-              >
-                @shoaibsikder
+          <nav aria-label="Connect">
+            <h2 className={heading}>CONNECT</h2>
+            {CONNECT.map(([label, Icon, href]) => (
+              <a className={row} href={href} key={label} target={href.startsWith('mailto:') ? undefined : '_blank'} rel={href.startsWith('mailto:') ? undefined : 'noreferrer'}>
+                <Icon size={17} aria-hidden="true" />{label}
               </a>
-            </p>
-            <a
-              href="https://shoaibsikderportfolio.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="action-pill action-pill-blue inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-100 hover:bg-blue-200 transition-all text-sm font-bold dark:bg-muted dark:hover:bg-primary dark:hover:text-primary-foreground"
-            >
-              <Globe className="h-4 w-4" />
-              Visit Portfolio
-            </a>
+            ))}
+          </nav>
+
+          <nav aria-label="Resources">
+            <h2 className={heading}>RESOURCES</h2>
+            {RESOURCES.map(([label, Icon, to]) => (
+              <Link className={row} to={to} key={label}><Icon size={17} aria-hidden="true" />{label}</Link>
+            ))}
+          </nav>
+
+          <div>
+            <h2 className={heading}>DEVELOPER</h2>
+            <div className="flex items-center gap-4">
+              <img src="/images/developer.jpg" alt="MD. Shoaib Sikder" className="h-16 w-16 shrink-0 rounded-full border-2 border-brand/20 object-cover" loading="lazy" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink">MD. Shoaib Sikder</p>
+                <div className="mt-3 flex items-center gap-2">
+                  {DEVELOPER_LINKS.map(([label, Icon, href]) => (
+                    <a key={label} href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel={href.startsWith('mailto:') ? undefined : 'noreferrer'} aria-label={label === 'Email' ? 'Email MD. Shoaib Sikder' : `MD. Shoaib Sikder on ${label}`} title={label}
+                      className="grid h-8 w-8 place-items-center rounded-full bg-bg text-muted transition-colors hover:bg-brand/10 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                      <Icon size={16} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Bottom bar */}
-        <div className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-ink-faint">
-            &copy; {year} CodeCache. Built for future coders.
-          </p>
-        </div>
+        <p className="mt-10 border-t border-line pt-5 text-center text-xs text-muted">© {new Date().getFullYear()} CodeCache. All rights reserved.</p>
       </div>
     </footer>
   );
