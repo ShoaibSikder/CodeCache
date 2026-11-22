@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { categories } from '../lib/catalogCategories.js';
+import * as Tabs from '@radix-ui/react-tabs';
 import SearchBox from '../components/SearchBox.jsx';
 import CodeCard from '../components/CodeCard.jsx';
 import { ErrorNote, Skeleton } from '../components/Skeleton.jsx';
 import { contentAPI, errorMessage } from '../services/api.js';
 import { SITE, setPageTitle } from '../lib/site.js';
+
 
 const DEMOS = {
   python: { label: 'Python', code: 'def greet(name="world"):\n    return "Hello, {}".format(name)\n\nprint(greet("CodeCache"))' },
@@ -17,6 +20,9 @@ export default function Home() {
   const [langs, setLangs] = useState(null); const [err, setErr] = useState(''); const [demo, setDemo] = useState('python');
   const load = () => { setErr(''); contentAPI.languages().then(setLangs).catch(e => setErr(errorMessage(e))); };
   useEffect(() => { setPageTitle('Home'); load(); }, []);
+
+  const groups = Object.fromEntries(categories.map(({ id }) => [id, []]));
+  for (const item of langs || []) groups[item.category].push(item);
 
   return (
     <>
@@ -40,11 +46,22 @@ export default function Home() {
       </section>
 
       <section id="languages" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:px-6 sm:py-14" aria-labelledby="langs">
-        <h2 id="langs" className="text-2xl font-bold">Languages</h2>
+        <h2 id="langs" className="text-2xl font-bold">Browse the library</h2>
+        <Tabs.Root defaultValue="language" className="mt-5">
+          <Tabs.List aria-label="Library categories" className="flex overflow-x-auto border-b border-line">
+            {categories.map(({ id, label, icon: Icon }) => (
+              <Tabs.Trigger key={id} value={id} className="group flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted hover:text-ink focus-visible:outline-offset-[-3px] data-[state=active]:border-brand data-[state=active]:text-brand sm:px-4">
+                <Icon size={17} aria-hidden="true" />{label}
+                <span className="rounded-full bg-surface px-2 text-xs tabular-nums group-data-[state=active]:bg-brand/10">{langs ? groups[id].length : '–'}</span>
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
         {err && <div className="mt-5"><ErrorNote message={err} onRetry={load} /></div>}
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {categories.map(({ id, label }) => <Tabs.Content value={id} key={id} aria-busy={!langs && !err}>
+          {langs && !groups[id].length && <p className="py-8 text-sm text-muted">No {label.toLowerCase()} published yet.</p>}
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {!langs && !err && [0, 1, 2].map(i => <li key={i}><Skeleton className="h-20" /></li>)}
-          {langs?.map(l => (
+          {groups[id].map(l => (
             <li key={l.slug}>
               <Link to={`/language/${l.slug}`} className="card group flex min-h-[80px] items-center justify-between gap-3 p-5 transition-colors hover:border-brand">
                 <span><span className="block font-display text-xl font-bold">{l.name}</span><span className="text-sm text-muted">{l.topic_count} sections</span></span>
@@ -52,7 +69,9 @@ export default function Home() {
               </Link>
             </li>
           ))}
-        </ul>
+          </ul>
+        </Tabs.Content>)}
+        </Tabs.Root>
       </section>
     </>
   );

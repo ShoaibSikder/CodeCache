@@ -45,6 +45,48 @@ class LanguageListView(APIView):
         })
 
 
+def reader_items(section_id):
+    return list(ContentItem.objects.filter(
+        status='active', subsection__status='active', subsection__section_id=section_id,
+    ).order_by('display_order', 'created_at', 'id').values('id', 'subsection_id', 'type', 'data'))
+
+
+class LessonSectionView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug, section_id):
+        exists = Section.objects.filter(
+            pk=section_id, status='active', language__slug=slug, language__status='active',
+        ).exists()
+        if not exists:
+            return Response({'detail': 'Section not found.'}, status=404)
+        return Response({'data': reader_items(section_id)})
+
+
+class LessonOutlineView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        language = Language.objects.filter(slug=slug, status='active').values('name', 'slug', 'category').first()
+        if language is None:
+            return Response({'detail': 'Language not found.'}, status=404)
+
+        sections = list(Section.objects.filter(language__slug=slug, status='active')
+                        .order_by('display_order', 'title', 'id').values('id', 'title'))
+        by_id = {s['id']: s for s in sections}
+        for section in sections:
+            section['subsections'] = []
+        topics = Subsection.objects.filter(section_id__in=by_id, status='active').order_by(
+            'display_order', 'title', 'id'
+        ).values('id', 'title', 'section_id')
+        for topic in topics:
+            by_id[topic.pop('section_id')]['subsections'].append(topic)
+
+        if sections and request.query_params.get('initial') == '1':
+            sections[0]['items'] = reader_items(sections[0]['id'])
+        return Response({'data': {**language, 'sections': sections}})
+
+
 class LanguageDetailView(APIView):
     """
     GET /api/v1/languages/{slug}/

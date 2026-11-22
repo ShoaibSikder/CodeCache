@@ -746,7 +746,10 @@ class Command(BaseCommand):
         for lang_data in LANGUAGES:
             language, created = Language.objects.get_or_create(
                 slug=lang_data["slug"],
-                defaults={k: lang_data[k] for k in ["name", "description", "display_order", "status"]}
+                defaults={
+                    **{k: lang_data[k] for k in ["name", "description", "display_order", "status"]},
+                    "category": "framework" if lang_data["slug"] in {"django", "react"} else "language",
+                }
             )
             if not created:
                 for k in ["name", "description", "display_order", "status"]:

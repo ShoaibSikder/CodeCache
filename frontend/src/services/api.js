@@ -85,7 +85,11 @@ export const authAPI = {
   logout: () => pick(() => Promise.resolve(), () => http.post('/auth/logout/', { refresh: tokens.refresh }).catch(() => {})),
 };
 export const contentAPI = {
-  languages: () => cached('languages', () => pick(() => mock.languages(), async () => normalizeLanguages(await d(http.get('/languages/'))))),
+  languages: () => cached('languages:catalog-v3', () => pick(() => mock.languages(), async () => normalizeLanguages(await d(http.get('/languages/'))))),
+  outline: (slug, initial = false) => cached(`language:${slug}:outline:${initial}`, () =>
+    pick(() => mock.language(slug), () => d(http.get(`/languages/${slug}/outline/`, { params: { initial: initial ? 1 : 0 } })))),
+  sectionItems: (slug, id) => cached(`language:${slug}:section:${id}`, () =>
+    d(http.get(`/languages/${slug}/sections/${id}/`))),
   language: (slug) => cached(`language:${slug}`, () => pick(() => mock.language(slug), async () => normalizeLanguage(await d(http.get(`/languages/${slug}/`))))),
   search: (q) => cached(`search:${q.toLowerCase()}`, () => pick(() => mock.search(q), async () => {
     const result = await d(http.get('/search/', { params: { q } }));
@@ -143,9 +147,9 @@ export const adminAPI = {
   users: () => pick(() => mock.users(), () => d(http.get('/auth/users/'))),
   updateUser: (id, changes) => pick(() => mock.updateUser(id, changes), () => d(http.patch(`/auth/users/${id}/`, changes))),
   languages: () => pick(() => mock.adminLanguages(), () => d(http.get('/admin/languages/'))),
-  createLanguage: (data) => pick(() => mock.createLanguage(data), () => d(http.post('/admin/languages/', data))).finally(() => invalidate('languages')),
-  updateLanguage: (id, data) => pick(() => mock.updateLanguage(id, data), () => d(http.put(`/admin/languages/${id}/`, data))).finally(() => invalidate('languages')),
-  deleteLanguage: (id) => pick(() => mock.deleteLanguage(id), () => d(http.delete(`/admin/languages/${id}/`))).finally(() => invalidate('languages')),
+  createLanguage: (data) => pick(() => mock.createLanguage(data), () => d(http.post('/admin/languages/', data))).finally(() => invalidate('language')),
+  updateLanguage: (id, data) => pick(() => mock.updateLanguage(id, data), () => d(http.put(`/admin/languages/${id}/`, data))).finally(() => invalidate('language')),
+  deleteLanguage: (id) => pick(() => mock.deleteLanguage(id), () => d(http.delete(`/admin/languages/${id}/`))).finally(() => invalidate('language')),
   sections: () => pick(() => mock.adminSections(), () => d(http.get('/admin/sections/'))),
   createSection: (data) => pick(() => mock.createSection(data), () => d(http.post('/admin/sections/', data))).finally(() => invalidate('language')),
   updateSection: (id, data) => pick(() => mock.updateSection(id, data), () => d(http.put(`/admin/sections/${id}/`, data))).finally(() => invalidate('language')),

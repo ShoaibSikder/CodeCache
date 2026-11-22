@@ -12,7 +12,7 @@ export default function LearningPath() {
     setPageTitle('Learning path');
     Promise.all([learnAPI.overview(), contentAPI.languages()]).then(async ([ov, ls]) => {
       setO(ov); setLangs(ls);
-      const t = {}; for (const l of ls) t[l.slug] = await contentAPI.language(l.slug); setTrees(t);
+      const t = {}; for (const l of ls) t[l.slug] = await contentAPI.outline(l.slug); setTrees(t);
     }).catch(e => setErr(errorMessage(e)));
   }, []);
   if (err) return <div className="mx-auto max-w-xl px-4 py-16"><ErrorNote message={err} /></div>;

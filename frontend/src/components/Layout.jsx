@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { PageSkeleton } from './Skeleton.jsx';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BookOpen, Bookmark, Moon, Search, Sun, Terminal, Trophy, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -41,7 +42,7 @@ export default function Layout() {
         {find && <div className="border-t border-line px-4 py-3 lg:hidden"><SearchBox autoFocus /></div>}
       </header>
 
-      <main id="main" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0"><Outlet /></main>
+      <main id="main" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0"><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></main>
       <div className="bg-surface pb-[72px] md:pb-0"><Footer /></div>
 
       <nav aria-label="Primary mobile" className="safe-b fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface/95 backdrop-blur md:hidden">

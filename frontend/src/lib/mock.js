@@ -37,7 +37,7 @@ const langs = [
         N('f2', 'tip', 'Compile with g++ -std=c++20 -Wall main.cpp to catch common mistakes early.') ] } ] } ] },
 ];
 
-const tree = langs;
+const tree = langs.map(entry => ({ ...entry, category: 'language' }));
 const flat = () => tree.flatMap(l => l.sections.flatMap(s => s.subsections.map(ss => ({ l, s, ss }))));
 const wait = (v, ms = 250) => new Promise(r => setTimeout(() => r(structuredClone(v)), ms));
 const reject = (message, status = 400) => Promise.reject({ response: { status, data: { detail: message } } });

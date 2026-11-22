@@ -6,16 +6,18 @@ import { ErrorNote, PageSkeleton } from '../../components/Skeleton.jsx';
 import { adminAPI, contentAPI, errorMessage } from '../../services/api.js';
 import { setPageTitle } from '../../lib/site.js';
 
+import { categories } from '../../lib/catalogCategories.js';
+
 const sections = {
   overview: { title: 'Overview', description: 'Site activity and learning content at a glance.' },
-  languages: { title: 'Languages', description: 'Create, edit, and organize programming languages.' },
+  languages: { title: 'Catalog', description: 'Manage languages, frameworks, databases, and operating systems.' },
   structure: { title: 'Sections & topics', description: 'Organize the learning path for each language.' },
   content: { title: 'Content items', description: 'Manage lessons, examples, notes, and references.' },
   users: { title: 'Users & roles', description: 'Review accounts and manage access.' },
 };
 const TYPES = ['heading', 'paragraph', 'code', 'table', 'note', 'warning', 'tip', 'output', 'divider', 'image'];
 const DEFAULTS = { heading: { text: '' }, paragraph: { text: '' }, code: { title: '', language: 'python', code: '' }, table: { headers: ['A', 'B'], rows: [['', '']] }, note: { text: '' }, warning: { text: '' }, tip: { text: '' }, output: { text: '' }, divider: {}, image: { url: '', alt: '' } };
-const blankLanguage = { name: '', slug: '', description: '', status: 'active', display_order: 0 };
+const blankLanguage = { category: '', name: '', slug: '', description: '', status: 'active', display_order: 0 };
 const field = 'input';
 const slugify = value => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
@@ -39,6 +41,8 @@ function Ranked({ title, rows }) {
 
 function Languages() {
   const [rows, setRows] = useState(null); const [form, setForm] = useState(blankLanguage); const [editing, setEditing] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState('');
+  const visible = rows?.filter(row => !filter || row.category === filter);
   const load = () => adminAPI.languages().then(setRows).catch(err => setError(errorMessage(err)));
   useEffect(() => { load(); }, []);
   const update = (key, value) => setForm(current => ({ ...current, [key]: value }));
@@ -47,25 +51,26 @@ function Languages() {
     try {
       const payload = { ...form, display_order: Number(form.display_order) || 0 };
       if (editing) await adminAPI.updateLanguage(editing, payload); else await adminAPI.createLanguage(payload);
-      toast.success(editing ? 'Language updated' : 'Language created'); setForm(blankLanguage); setEditing(''); await load();
+      toast.success(editing ? 'Entry updated' : 'Entry created'); setForm(blankLanguage); setEditing(''); await load();
     } catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
   }
   async function remove(language) {
     if (!window.confirm(`Delete ${language.name} and all of its sections, topics, and content? This cannot be undone.`)) return;
-    try { await adminAPI.deleteLanguage(language.id); toast.success('Language deleted'); if (editing === language.id) { setEditing(''); setForm(blankLanguage); } await load(); }
+    try { await adminAPI.deleteLanguage(language.id); toast.success('Entry deleted'); if (editing === language.id) { setEditing(''); setForm(blankLanguage); } await load(); }
     catch (err) { setError(errorMessage(err)); }
   }
   return <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-    <section className="card overflow-hidden"><div className="flex items-center justify-between border-b border-line p-4"><h2 className="font-semibold">Languages ({rows?.length ?? '...'})</h2><button className="btn-icon" onClick={load} aria-label="Refresh languages"><RefreshCw size={17} /></button></div>
+    <section className="card overflow-hidden"><div className="flex items-center justify-between border-b border-line p-4"><h2 className="font-semibold">Catalog ({visible?.length ?? '...'})</h2><select className="input mx-2 max-w-44" aria-label="Filter by category" value={filter} onChange={e => setFilter(e.target.value)}><option value="">All categories</option>{categories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select><button className="btn-icon" onClick={load} aria-label="Refresh catalog"><RefreshCw size={17} /></button></div>
       {error && <p role="alert" className="m-4 rounded-lg bg-danger/5 p-3 text-sm text-danger">{error}</p>}
-      {!rows ? <div className="p-5"><PageSkeleton /></div> : rows.length ? <ul className="divide-y divide-line">{rows.map(language => <li key={language.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="font-semibold">{language.name}<span className="ml-2 rounded bg-bg px-2 py-0.5 text-xs font-normal text-muted">{language.status}</span></p><p className="text-sm text-muted">/{language.slug} · {language.section_count ?? 0} sections</p></div><div className="flex gap-1"><button className="btn-icon" aria-label={`Edit ${language.name}`} onClick={() => { setEditing(language.id); setForm({ name: language.name, slug: language.slug, description: language.description || '', status: language.status || 'active', display_order: language.display_order || 0 }); }}><Pencil size={16} /></button><button className="btn-icon text-danger" aria-label={`Delete ${language.name}`} onClick={() => remove(language)}><Trash2 size={16} /></button></div></li>)}</ul> : <p className="p-5 text-sm text-muted">No languages yet. Add one to begin structuring content.</p>}
+      {!rows ? <div className="p-5"><PageSkeleton /></div> : visible.length ? <ul className="divide-y divide-line">{visible.map(language => <li key={language.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="font-semibold">{language.name}<span className="ml-2 rounded bg-bg px-2 py-0.5 text-xs font-normal text-muted">{categories.find(c => c.id === language.category)?.name} · {language.status}</span></p><p className="text-sm text-muted">/{language.slug} · {language.section_count ?? 0} sections</p></div><div className="flex gap-1"><button className="btn-icon" aria-label={`Edit ${language.name}`} onClick={() => { setEditing(language.id); setForm({ category: language.category, name: language.name, slug: language.slug, description: language.description || '', status: language.status || 'active', display_order: language.display_order || 0 }); }}><Pencil size={16} /></button><button className="btn-icon text-danger" aria-label={`Delete ${language.name}`} onClick={() => remove(language)}><Trash2 size={16} /></button></div></li>)}</ul> : <p className="p-5 text-sm text-muted">No entries in this category.</p>}
     </section>
-    <form onSubmit={submit} className="card space-y-3 p-5"><h2 className="font-semibold">{editing ? 'Edit language' : 'Add language'}</h2>
+    <form onSubmit={submit} className="card space-y-3 p-5"><h2 className="font-semibold">{editing ? 'Edit catalog entry' : 'Add catalog entry'}</h2>
+      <div><label htmlFor="entry-category" className="mb-1 block text-sm font-medium">Category</label><select id="entry-category" required className={field} value={form.category} onChange={e => update('category', e.target.value)}><option value="" disabled>Select category</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
       <div><label htmlFor="language-name" className="mb-1 block text-sm font-medium">Name</label><input id="language-name" className={field} required value={form.name} onChange={event => { update('name', event.target.value); if (!editing) update('slug', slugify(event.target.value)); }} /></div>
       <div><label htmlFor="language-slug" className="mb-1 block text-sm font-medium">Slug</label><input id="language-slug" className={field} required value={form.slug} onChange={event => update('slug', slugify(event.target.value))} /></div>
       <div><label htmlFor="language-description" className="mb-1 block text-sm font-medium">Description</label><textarea id="language-description" className={`${field} py-2`} rows="3" value={form.description} onChange={event => update('description', event.target.value)} /></div>
       <div className="grid grid-cols-2 gap-3"><div><label htmlFor="language-status" className="mb-1 block text-sm font-medium">Status</label><select id="language-status" className={field} value={form.status} onChange={event => update('status', event.target.value)}><option value="active">Active</option><option value="draft">Draft</option><option value="inactive">Inactive</option><option value="archived">Archived</option></select></div><div><label htmlFor="language-order" className="mb-1 block text-sm font-medium">Order</label><input id="language-order" type="number" min="0" className={field} value={form.display_order} onChange={event => update('display_order', event.target.value)} /></div></div>
-      <div className="flex gap-2">{editing && <button type="button" className="btn-ghost" onClick={() => { setEditing(''); setForm(blankLanguage); }}><X size={16} />Cancel</button>}<button className="btn-primary flex-1" disabled={busy}><Plus size={16} />{busy ? 'Saving...' : editing ? 'Save changes' : 'Create language'}</button></div>
+      <div className="flex gap-2">{editing && <button type="button" className="btn-ghost" onClick={() => { setEditing(''); setForm(blankLanguage); }}><X size={16} />Cancel</button>}<button className="btn-primary flex-1" disabled={busy}><Plus size={16} />{busy ? 'Saving...' : editing ? 'Save changes' : 'Create entry'}</button></div>
     </form>
   </div>;
 }

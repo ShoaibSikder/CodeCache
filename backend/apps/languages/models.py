@@ -13,6 +13,13 @@ class Language(BaseModel):
     """
     Programming language model.
     """
+    class Category(models.TextChoices):
+        LANGUAGE = 'language', 'Language'
+        FRAMEWORK = 'framework', 'Framework'
+        DATABASE = 'database', 'Database'
+        OS = 'os', 'Operating system'
+
+    category = models.CharField(max_length=12, choices=Category.choices, default=Category.LANGUAGE)
     name = models.CharField(
         max_length=100,
         unique=True,
@@ -48,6 +55,10 @@ class Language(BaseModel):
     )
 
     class Meta:
+        constraints = [models.CheckConstraint(
+            check=models.Q(category__in=['language', 'framework', 'database', 'os']),
+            name='valid_catalog_category',
+        )]
         db_table = 'languages_language'
         ordering = ['display_order', 'name']
         verbose_name = 'Language'

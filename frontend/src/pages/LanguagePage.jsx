@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -11,12 +11,67 @@ import { setPageTitle } from '../lib/site.js';
 
 const TABS = [['quiz', 'Quiz'], ['notes', 'Notes'], ['doctor', 'Code Doctor']];
 
+function LessonSection({ section, slug, saved, setSaved, done, complete }) {
+  const root = useRef(null);
+  const [items, setItems] = useState(section.items);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const inline = section.subsections.every(topic => Array.isArray(topic.items));
+
+  useEffect(() => {
+    if (items || inline) return;
+    let current = true;
+    const load = () => contentAPI.sectionItems(slug, section.id)
+      .then(data => { if (current) setItems(data); })
+      .catch(e => { if (current) setError(errorMessage(e)); });
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, { rootMargin: '500px 0px' });
+    observer.observe(root.current);
+    return () => { current = false; observer.disconnect(); };
+  }, [slug, section.id, items, inline, attempt]);
+
+  const grouped = useMemo(() => {
+    const groups = new Map();
+    for (const item of items || []) {
+      if (!groups.has(item.subsection_id)) groups.set(item.subsection_id, []);
+      groups.get(item.subsection_id).push(item);
+    }
+    return groups;
+  }, [items]);
+
+  return <section ref={root} className="mb-12" aria-labelledby={`h-${section.id}`}>
+    <h2 id={`h-${section.id}`} className="mb-5 border-b border-line pb-2 text-2xl font-bold">{section.title}</h2>
+    {error && <ErrorNote message={error} onRetry={() => { setError(''); setAttempt(n => n + 1); }} />}
+    <div className="space-y-12">{section.subsections.map(topic => (
+      <article key={topic.id} id={topic.id} className="scroll-mt-36 space-y-4 lg:scroll-mt-24">
+        <h3 className="text-xl font-semibold">{topic.title}</h3>
+        {items || inline ? <>
+          {(topic.items || grouped.get(topic.id) || []).map(item => <ContentRenderer key={item.id} item={item} language={slug} savedIds={saved} onSavedChange={(id, on) => setSaved(v => on ? [...v, id] : v.filter(x => x !== id))} />)}
+          <button onClick={() => complete(topic.id)} disabled={done.includes(topic.id)} className="btn-ghost">{done.includes(topic.id) ? <><CheckCircle2 size={16} className="text-ok" aria-hidden="true" />Completed</> : 'Mark complete'}</button>
+        </> : !error && <div className="skeleton h-16" aria-label="Loading lesson" />}
+      </article>
+    ))}</div>
+  </section>;
+}
+
 export default function LanguagePage() {
   const { slug } = useParams(); const { user } = useAuth();
   const [lang, setLang] = useState(null); const [err, setErr] = useState(null);
   const [done, setDone] = useState([]); const [saved, setSaved] = useState([]); const [tab, setTab] = useState('quiz'); const [active, setActive] = useState('');
 
-  useEffect(() => { setLang(null); setErr(null); contentAPI.language(slug).then(setLang).catch(setErr); }, [slug]);
+  useEffect(() => {
+    let current = true;
+    setLang(null);
+    setErr(null);
+    contentAPI.outline(slug, true)
+      .then(result => { if (current) setLang(result); })
+      .catch(error => { if (current) setErr(error); });
+    return () => { current = false; };
+  }, [slug]);
   useEffect(() => { if (lang) setPageTitle(lang.name); }, [lang]);
   useEffect(() => {
     if (!user) { setDone([]); setSaved([]); return; }
@@ -31,7 +86,9 @@ export default function LanguagePage() {
     document.querySelectorAll('article[id]').forEach(el => io.observe(el));
     return () => io.disconnect();
   }, [lang]);
-  useEffect(() => { document.getElementById(`chip-${active}`)?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [active]);
+  useEffect(() => {
+    if (lang && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [lang]);
 
   const complete = async (id) => {
     if (!user) return toast('Sign in to track topics');
@@ -68,17 +125,7 @@ export default function LanguagePage() {
 
         <div className="min-w-0">
           <h1 className="mb-8 text-[clamp(2rem,5vw,2.75rem)] font-bold">{lang.name}</h1>
-          {lang.sections.map(s => (
-            <section key={s.id} className="mb-12" aria-labelledby={`h-${s.id}`}>
-              <h2 id={`h-${s.id}`} className="mb-5 border-b border-line pb-2 text-2xl font-bold">{s.title}</h2>
-              <div className="space-y-12">{s.subsections.map(ss => (
-                <article key={ss.id} id={ss.id} className="scroll-mt-36 space-y-4 lg:scroll-mt-24">
-                  <h3 className="text-xl font-semibold">{ss.title}</h3>
-                  {ss.items.map(it => <ContentRenderer key={it.id} item={it} language={lang.slug} savedIds={saved} onSavedChange={(id, on) => setSaved(v => on ? [...v, id] : v.filter(x => x !== id))} />)}
-                  <button onClick={() => complete(ss.id)} disabled={done.includes(ss.id)} className="btn-ghost">{done.includes(ss.id) ? <><CheckCircle2 size={16} className="text-ok" aria-hidden="true" />Completed</> : 'Mark complete'}</button>
-                </article>))}</div>
-            </section>
-          ))}
+          {lang.sections.map(section => <LessonSection key={section.id} section={section} slug={slug} saved={saved} setSaved={setSaved} done={done} complete={complete} />)}
 
           <section className="card p-4 sm:p-5" aria-labelledby="tools">
             <h2 id="tools" className="mb-3 text-xl font-bold">Practice</h2>

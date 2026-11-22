@@ -9,10 +9,10 @@ from .models import Language
 @admin.register(Language)
 class LanguageAdmin(admin.ModelAdmin):
     list_display = [
-        'name', 'slug', 'status',
+        'name', 'slug', 'category', 'status',
         'display_order', 'section_count', 'created_at'
     ]
-    list_filter = ['status', 'created_at']
+    list_filter = ['category', 'status', 'created_at']
     search_fields = ['name', 'slug', 'description']
     ordering = ['display_order', 'name']
     readonly_fields = ['id', 'created_at', 'updated_at']
@@ -20,7 +20,7 @@ class LanguageAdmin(admin.ModelAdmin):
 
     fieldsets = [
         (None, {
-            'fields': ['id', 'name', 'slug']
+            'fields': ['id', 'name', 'slug', 'category']
         }),
         ('Details', {
             'fields': ['description', 'icon']

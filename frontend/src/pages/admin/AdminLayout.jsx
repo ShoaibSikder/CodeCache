@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { PageSkeleton } from '../../components/Skeleton.jsx';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ArrowLeft, BarChart3, Code2, FileCode2, LayoutDashboard, ListTree, LogOut, Menu, ShieldCheck, UsersRound, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -6,7 +7,7 @@ import Logo from '../../components/Logo.jsx';
 
 const adminLinks = [
   { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/languages', label: 'Languages', icon: Code2 },
+  { to: '/admin/languages', label: 'Catalog', icon: Code2 },
   { to: '/admin/sections', label: 'Sections & topics', icon: ListTree },
   { to: '/admin/content', label: 'Content items', icon: FileCode2 },
   { to: '/admin/users', label: 'Users & roles', icon: UsersRound },
@@ -56,7 +57,7 @@ export default function AdminLayout() {
             <Link to="/" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted hover:bg-bg hover:text-ink"><ArrowLeft size={18} aria-hidden="true" />Public site</Link>
           </div>
         </aside>
-        <main className="min-w-0 w-full flex-1"><Outlet /></main>
+        <main className="min-w-0 w-full flex-1"><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></main>
       </div>
 
       <footer className="border-t border-line bg-surface px-4 py-4 text-center text-xs text-muted">CodeCache administration</footer>

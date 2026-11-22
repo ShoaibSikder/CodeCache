@@ -16,7 +16,7 @@ class LanguageListSerializer(serializers.ModelSerializer):
         model = Language
         fields = [
             'id', 'name', 'slug', 'description',
-            'icon', 'status', 'display_order',
+            'category', 'icon', 'status', 'display_order',
             'section_count', 'created_at'
         ]
 
@@ -37,7 +37,7 @@ class LanguageDetailSerializer(serializers.ModelSerializer):
         model = Language
         fields = [
             'id', 'name', 'slug', 'description',
-            'icon', 'status', 'display_order',
+            'category', 'icon', 'status', 'display_order',
             'sections', 'created_at', 'updated_at'
         ]
 
@@ -59,8 +59,10 @@ class LanguageCreateUpdateSerializer(serializers.ModelSerializer):
         model = Language
         fields = [
             'name', 'slug', 'description',
-            'icon', 'status', 'display_order'
+            'category', 'icon', 'status', 'display_order'
         ]
+
+        extra_kwargs = {'category': {'required': True}}
 
     def validate_slug(self, value):
         """Ensure slug is unique."""

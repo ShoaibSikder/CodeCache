@@ -11,7 +11,11 @@ export default function SearchResults() {
   useEffect(() => {
     setRes(null); setErr(''); setPageTitle('Search results');
     if (q.trim().length < 2) { setErr('Enter at least 2 characters to search.'); return; }
-    contentAPI.search(q.trim()).then(setRes).catch(e => setErr(errorMessage(e)));
+    let current = true;
+    contentAPI.search(q.trim())
+      .then(result => { if (current) setRes(result); })
+      .catch(error => { if (current) setErr(errorMessage(error)); });
+    return () => { current = false; };
   }, [q]);
   const total = res ? res.languages.length + res.topics.length + res.snippets.length : 0;
   const Group = ({ title, children }) => <section className="mt-8"><h2 className="mb-3 text-lg font-semibold">{title}</h2><ul className="space-y-2">{children}</ul></section>;
