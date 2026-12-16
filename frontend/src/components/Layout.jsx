@@ -15,6 +15,20 @@ const NAV = [
   ['/saved', 'Saved', Bookmark],
 ];
 
+function FooterSkeleton() {
+  return (
+    <div role="status" aria-label="Loading footer" className="border-t border-line bg-surface">
+      <div className="wrap grid grid-cols-2 gap-6 py-9 lg:grid-cols-[1.3fr_1fr_1fr_1.55fr]">
+        <Skeleton className="col-span-full h-28 md:col-span-1" />
+        <Skeleton className="h-40" />
+        <Skeleton className="h-36" />
+        <Skeleton className="col-span-full h-60 md:col-span-1" />
+        <Skeleton className="col-span-full h-5" />
+      </div>
+    </div>
+  );
+}
+
 export default function Layout() {
   const { user, ready, isAdmin } = useAuth();
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
@@ -148,8 +162,8 @@ export default function Layout() {
           <Outlet />
         </Suspense>
       </main>
-      <div className="pb-20 md:pb-0">
-        <Deferred fallback={<Skeleton className="mx-auto my-6 h-20 w-4/5" />}>
+      <div className="bg-surface pb-[calc(61px+env(safe-area-inset-bottom))] md:pb-0">
+        <Deferred fallback={<FooterSkeleton />}>
           <Footer />
         </Deferred>
       </div>
