@@ -23,6 +23,7 @@ class ContentType:
     PARAGRAPH = 'paragraph'
     CODE = 'code'
     TABLE = 'table'
+    LIST = 'list'
     NOTE = 'note'
     WARNING = 'warning'
     TIP = 'tip'
@@ -42,6 +43,7 @@ class ContentType:
         (PARAGRAPH, 'Paragraph'),
         (CODE, 'Code'),
         (TABLE, 'Table'),
+        (LIST, 'List'),
         (NOTE, 'Note'),
         (WARNING, 'Warning'),
         (TIP, 'Tip'),

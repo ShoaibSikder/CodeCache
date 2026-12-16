@@ -5,7 +5,7 @@ import { cached, invalidate } from './cache.js';
 export const MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const configuredApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const apiBaseUrl = configuredApiUrl.endsWith('/api/v1') ? configuredApiUrl : `${configuredApiUrl}/api/v1`;
-const http = axios.create({ baseURL: apiBaseUrl, timeout: 35000 });
+const http = axios.create({ baseURL: apiBaseUrl, timeout: 95000 });
 
 export const tokens = {
   get access() { return localStorage.getItem('cc_access') || localStorage.getItem('accessToken'); },
@@ -34,8 +34,22 @@ http.interceptors.response.use(r => r, async err => {
   return Promise.reject(err);
 });
 
-export const errorMessage = (e, fallback = 'Something went wrong. Please try again.') =>
-  e?.response?.data?.error?.message || e?.response?.data?.detail || Object.values(e?.response?.data?.error?.details || {}).flat()[0] || Object.values(e?.response?.data || {}).flat()[0] || (e?.code === 'ERR_NETWORK' ? 'Cannot reach the server. Check your connection.' : fallback);
+export const errorMessage = (e, fallback = 'Something went wrong. Please try again.') => {
+  const details = e?.response?.data?.error?.details;
+  const validationMessage = typeof details === 'string'
+    ? details
+    : Object.values(details || {}).flat().find((value) => typeof value === 'string');
+  if (e?.response?.data?.error?.message) return e.response.data.error.message;
+  if (e?.response?.data?.detail) return e.response.data.detail;
+  if (validationMessage) return validationMessage;
+  if (e?.code === 'ECONNABORTED' || e?.code === 'ETIMEDOUT') {
+    return 'The server is taking longer than expected to wake. Please retry in a moment.';
+  }
+  if (e?.code === 'ERR_NETWORK') return 'Cannot reach the server. Check your connection.';
+  const responseMessage = Object.values(e?.response?.data || {}).flat()
+    .find((value) => typeof value === 'string');
+  return responseMessage || fallback;
+};
 
 const d = (p) => p.then(r => r.data?.data ?? r.data);
 const pick = (m, real) => (MOCK ? m() : real());
@@ -112,10 +126,10 @@ export const contentAPI = {
 };
 export const learnAPI = {
   overview: () => pick(() => mock.overview(), async () => normalizeOverview(await d(http.get('/learning/overview/')))),
-  complete: (id) => pick(() => mock.complete(id), async () => { const result = await d(http.post(`/learning/topics/${id}/complete/`)); return { ...result, xp_awarded: result.awarded_xp }; }),
+  complete: (id) => pick(() => mock.complete(id), async () => { const result = await d(http.post(`/learning/topics/${id}/complete/`)); return { ...result, xp_awarded: result.awarded_xp ?? result.xp_awarded ?? 0 }; }),
   saved: () => pick(() => mock.saved(), async () => (await d(http.get('/learning/saved/'))).map(item => ({ ...item, slug: item.language }))),
   toggleSaved: (id) => pick(() => mock.toggleSaved(id), async () => { const result = await d(http.post('/learning/saved/', { content_item_id: id })); return { ...result, id: result.content_item_id }; }),
-  note: (slug) => pick(() => mock.note(slug), async () => { const result = await d(http.get(`/learning/notes/${slug}/`)); return { ...result, content: result.body }; }),
+  note: (slug) => pick(() => mock.note(slug), async () => { const result = await d(http.get(`/learning/notes/${slug}/`)); return { ...result, content: result.body ?? result.content ?? '' }; }),
   saveNote: (slug, content) => pick(() => mock.saveNote(slug, content), async () => { const result = await d(http.put(`/learning/notes/${slug}/`, { body: content })); return { ...result, content: result.body }; }),
   activity: (kind, key, language) => pick(() => mock.activity(kind, key), () => d(http.post('/learning/activities/', { kind: kind === 'daily' ? 'daily_challenge' : kind, action_key: key, language_slug: language }))),
   lastLanguage: (slug) => pick(() => mock.lastLanguage(slug), () => d(http.put('/learning/last-language/', { language_slug: slug }))),

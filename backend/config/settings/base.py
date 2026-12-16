@@ -168,6 +168,12 @@ REST_FRAMEWORK = {
         'rest_framework.parsers.MultiPartParser',
     ],
     'EXCEPTION_HANDLER': 'apps.common.exceptions.custom_exception_handler',
+    'DEFAULT_THROTTLE_RATES': {
+        'auth': '10/hour',
+        'ai_features': '10/hour',
+        'playground': '10/hour',
+        'analytics': '240/hour',
+    },
 }
 
 # JWT Settings

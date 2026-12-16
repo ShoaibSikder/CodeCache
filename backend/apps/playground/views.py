@@ -6,6 +6,7 @@ from django.conf import settings
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import CodeExecution
@@ -47,6 +48,8 @@ def jdoodle_failure_message(http_status, provider_error=''):
 class RunCodeView(APIView):
     """POST /api/v1/playground/run/"""
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'playground'
 
     def post(self, request):
         data = request.data

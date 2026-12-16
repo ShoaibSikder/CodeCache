@@ -1,5 +1,5 @@
 # Core
-Django>=5.0,<5.1
+Django>=5.2,<5.3
 python-dotenv>=1.0.0
 
 # PostgreSQL driver for Supabase PostgreSQL (Django ORM)

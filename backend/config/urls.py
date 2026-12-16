@@ -2,178 +2,162 @@
 URL configuration for CodeCache project.
 """
 
-from django.contrib import admin
-from django.urls import path, include
+import json
+import logging
+
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.conf import settings
-import json
+from django.urls import include, path
+from django.views.decorators.http import require_GET
 from groq import Groq
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 
 
+logger = logging.getLogger(__name__)
+AI_MAX_CODE_LENGTH = 40_000
+AI_MAX_LANGUAGE_LENGTH = 64
+AI_MAX_TOPIC_LENGTH = 500
+
+
+@require_GET
 def health_check(request):
     return JsonResponse({"service": "CodeCache API", "status": "ok"})
 
 
+@require_GET
 def warmup(request):
     return JsonResponse({"status": "warm"})
 
 
-@csrf_exempt
-def ai_code_doctor(request):
-    """
-    POST /api/v1/ai/code-doctor/
-    AI-powered code analysis using Groq API.
-    """
-    if request.method != 'POST':
-        return JsonResponse({
-            'success': False,
-            'error': {'code': 405, 'message': 'Method not allowed. Use POST.'},
-            'data': None
-        }, status=405)
+class AICodeDoctorView(APIView):
+    """POST /api/v1/ai/code-doctor/ with bounded input and per-user/IP throttling."""
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai_features'
 
-    try:
-        body = json.loads(request.body)
-        code = body.get('code', '').strip()
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        code = body.get('code')
         language = body.get('language', 'javascript')
-
-        if not code:
-            return JsonResponse({
-                'success': False,
-                'error': {'code': 400, 'message': 'Code is required.'},
-                'data': None
-            }, status=400)
-
-        groq_api_key = settings.GROQ_API_KEY
-        if not groq_api_key:
-            return JsonResponse({
-                'success': False,
-                'error': {'code': 500, 'message': 'AI service is not configured.'},
-                'data': None
-            }, status=500)
-
-        client = Groq(api_key=groq_api_key)
+        if not isinstance(code, str) or not code.strip():
+            return _api_error(status.HTTP_400_BAD_REQUEST, 'Code is required.')
+        if len(code) > AI_MAX_CODE_LENGTH:
+            return _api_error(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, 'Code exceeds the 40,000 character limit.')
+        if not isinstance(language, str) or not language.strip() or len(language) > AI_MAX_LANGUAGE_LENGTH:
+            return _api_error(status.HTTP_400_BAD_REQUEST, 'Provide a valid programming language.')
+        if not settings.GROQ_API_KEY:
+            return _api_error(status.HTTP_503_SERVICE_UNAVAILABLE, 'AI analysis is temporarily unavailable.')
 
         system_prompt = (
-            "You are CodeCache AI Code Doctor, an expert programming assistant. "
-            "Analyze the provided code and:\n"
-            "1. Identify any bugs, errors, or issues\n"
-            "2. Explain what's wrong and why\n"
-            "3. Provide a corrected version of the code\n"
-            "4. Add helpful tips or best practices related to the code\n"
-            "5. If the code is already correct, suggest optimizations or improvements\n"
-            "Be concise but thorough. Format your response clearly."
+            "You are CodeCache's code reviewer. Identify bugs, explain them, suggest a corrected version, "
+            "and keep the review concise and practical."
         )
+        user_prompt = f"Language: {language.strip()}\n\nCode:\n```\n{code}\n```\n\nReview this code."
+        try:
+            completion = Groq(
+                api_key=settings.GROQ_API_KEY,
+                timeout=55.0,
+                max_retries=0,
+            ).chat.completions.create(
+                model=settings.GROQ_MODEL,
+                messages=[
+                    {'role': 'system', 'content': system_prompt},
+                    {'role': 'user', 'content': user_prompt},
+                ],
+                temperature=0.3,
+                max_tokens=2048,
+            )
+            result = completion.choices[0].message.content
+            if not isinstance(result, str) or not result.strip():
+                raise ValueError('The AI provider returned an empty response.')
+        except Exception:
+            logger.exception('AI code review request failed.')
+            return _api_error(status.HTTP_502_BAD_GATEWAY, 'AI analysis failed. Please try again shortly.')
 
-        user_prompt = f"Language: {language}\n\nCode:\n```\n{code}\n```\n\nPlease analyze this code."
-
-        completion = client.chat.completions.create(
-            model=settings.GROQ_MODEL,
-            messages=[
-                {'role': 'system', 'content': system_prompt},
-                {'role': 'user', 'content': user_prompt}
-            ],
-            temperature=0.3,
-            max_tokens=2048,
-        )
-
-        result = completion.choices[0].message.content
-
-        return JsonResponse({
-            'success': True,
-            'data': {
-                'result': result,
-                'language': language,
-            }
-        })
-
-    except json.JSONDecodeError:
-        return JsonResponse({
-            'success': False,
-            'error': {'code': 400, 'message': 'Invalid JSON body.'},
-            'data': None
-        }, status=400)
-    except Exception as e:
-        return JsonResponse({
-            'success': False,
-            'error': {'code': 500, 'message': 'AI analysis failed.', 'details': str(e)},
-            'data': None
-        }, status=500)
+        return Response({'success': True, 'data': {'result': result, 'language': language.strip()}})
 
 
-@csrf_exempt
-def ai_generate_quiz(request):
-    """
-    POST /api/v1/ai/generate-quiz/
-    Generate multiple-choice quiz questions using Groq API.
-    """
-    if request.method != 'POST':
-        return JsonResponse({
-            'success': False,
-            'error': {'code': 405, 'message': 'Method not allowed. Use POST.'},
-            'data': None
-        }, status=405)
+class AIGenerateQuizView(APIView):
+    """POST /api/v1/ai/generate-quiz/ with bounded input and validated output."""
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai_features'
 
-    try:
-        body = json.loads(request.body)
-        language = body.get('language', 'programming').strip() or 'programming'
-        topic = body.get('topic', '').strip()
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        language = body.get('language', 'programming')
+        topic = body.get('topic', '')
+        if not isinstance(language, str) or not language.strip() or len(language) > AI_MAX_LANGUAGE_LENGTH:
+            return _api_error(status.HTTP_400_BAD_REQUEST, 'Provide a valid programming language.')
+        if not isinstance(topic, str) or len(topic) > AI_MAX_TOPIC_LENGTH:
+            return _api_error(status.HTTP_400_BAD_REQUEST, 'Topic must be 500 characters or fewer.')
+        if not settings.GROQ_API_KEY:
+            return _api_error(status.HTTP_503_SERVICE_UNAVAILABLE, 'Quiz generation is temporarily unavailable.')
 
-        groq_api_key = settings.GROQ_API_KEY
-        if not groq_api_key:
-            return JsonResponse({
-                'success': False,
-                'error': {'code': 500, 'message': 'AI service is not configured.'},
-                'data': None
-            }, status=500)
-
-        client = Groq(api_key=groq_api_key)
-        topic_text = f" Topic focus: {topic}." if topic else ""
+        language = language.strip()
+        topic = topic.strip()
+        topic_text = f' Topic focus: {topic}.' if topic else ''
         prompt = (
-            f"Generate 4 beginner-friendly multiple-choice quiz questions for {language}."
-            f"{topic_text} Return only valid JSON with this shape: "
+            f'Generate 4 beginner-friendly multiple-choice quiz questions for {language}.'
+            f'{topic_text} Return only valid JSON with this shape: '
             '{"questions":[{"question":"...","options":["...","...","...","..."],'
             '"correctIndex":0,"explanation":"..."}]}. '
-            "Use exactly four options per question. correctIndex must be 0, 1, 2, or 3."
+            'Use exactly four options per question. correctIndex must be 0, 1, 2, or 3.'
         )
+        try:
+            completion = Groq(
+                api_key=settings.GROQ_API_KEY,
+                timeout=55.0,
+                max_retries=0,
+            ).chat.completions.create(
+                model=settings.GROQ_MODEL,
+                messages=[
+                    {'role': 'system', 'content': 'You generate concise valid JSON only.'},
+                    {'role': 'user', 'content': prompt},
+                ],
+                temperature=0.5,
+                max_tokens=1600,
+                response_format={'type': 'json_object'},
+            )
+            payload = json.loads(completion.choices[0].message.content)
+            questions = payload.get('questions') if isinstance(payload, dict) else None
+            if not isinstance(questions, list) or len(questions) != 4:
+                raise ValueError('The AI provider returned an invalid quiz.')
+            for question in questions:
+                if not isinstance(question, dict):
+                    raise ValueError('The AI provider returned an invalid question.')
+                options = question.get('options')
+                correct_index = question.get('correctIndex')
+                if (
+                    not isinstance(question.get('question'), str)
+                    or not question['question'].strip()
+                    or not isinstance(options, list)
+                    or len(options) != 4
+                    or any(not isinstance(option, str) or not option.strip() for option in options)
+                    or type(correct_index) is not int
+                    or not 0 <= correct_index < 4
+                ):
+                    raise ValueError('The AI provider returned an invalid question.')
+                if not isinstance(question.get('explanation', ''), str):
+                    question['explanation'] = ''
+        except Exception:
+            logger.exception('AI quiz generation request failed.')
+            return _api_error(status.HTTP_502_BAD_GATEWAY, 'Quiz generation failed. Please try again shortly.')
 
-        completion = client.chat.completions.create(
-            model=settings.GROQ_MODEL,
-            messages=[
-                {'role': 'system', 'content': 'You generate concise valid JSON only.'},
-                {'role': 'user', 'content': prompt}
-            ],
-            temperature=0.5,
-            max_tokens=1600,
-            response_format={'type': 'json_object'},
-        )
+        return Response({'success': True, 'data': {'questions': questions, 'language': language}})
 
-        content = completion.choices[0].message.content
-        payload = json.loads(content)
-        questions = payload.get('questions', [])
 
-        return JsonResponse({
-            'success': True,
-            'data': {
-                'questions': questions,
-                'language': language,
-            }
-        })
-
-    except json.JSONDecodeError:
-        return JsonResponse({
-            'success': False,
-            'error': {'code': 400, 'message': 'Invalid JSON body or AI response.'},
-            'data': None
-        }, status=400)
-    except Exception as e:
-        return JsonResponse({
-            'success': False,
-            'error': {'code': 500, 'message': 'AI quiz generation failed.', 'details': str(e)},
-            'data': None
-        }, status=500)
+def _api_error(code, message):
+    return Response(
+        {'success': False, 'error': {'code': code, 'message': message}, 'data': None},
+        status=code,
+    )
 
 
 urlpatterns = [
@@ -190,8 +174,8 @@ urlpatterns = [
     path('api/v1/analytics/', include('apps.analytics.urls')),
     path('api/v1/playground/', include('apps.playground.urls')),
     path('api/v1/learning/', include('apps.learning.urls')),
-    path('api/v1/ai/code-doctor/', ai_code_doctor, name='ai-code-doctor'),
-    path('api/v1/ai/generate-quiz/', ai_generate_quiz, name='ai-generate-quiz'),
+    path('api/v1/ai/code-doctor/', AICodeDoctorView.as_view(), name='ai-code-doctor'),
+    path('api/v1/ai/generate-quiz/', AIGenerateQuizView.as_view(), name='ai-generate-quiz'),
 ]
 
 if settings.DEBUG:

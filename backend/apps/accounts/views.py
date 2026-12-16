@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView as BaseTokenRefreshView
+from rest_framework.throttling import ScopedRateThrottle
 from django.contrib.auth import get_user_model
 from apps.common.constants import UserRole
 from apps.common.permissions import IsSuperAdmin
@@ -29,6 +30,8 @@ class RegisterView(APIView):
     Register a new user account.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request):
         serializer = UserCreateSerializer(data=request.data)
@@ -62,6 +65,8 @@ class LoginView(APIView):
     Authenticate user and return JWT tokens.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={'request': request})
@@ -94,15 +99,18 @@ class TokenRefreshView(BaseTokenRefreshView):
     POST /api/v1/auth/refresh/
     Refresh access token using refresh token.
     """
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
+            tokens = {'access': serializer.validated_data['access']}
+            if 'refresh' in serializer.validated_data:
+                tokens['refresh'] = serializer.validated_data['refresh']
             return Response({
                 'success': True,
-                'data': {
-                    'access': serializer.validated_data['access'],
-                }
+                'data': tokens,
             })
         return Response({
             'success': False,
@@ -204,13 +212,12 @@ class LogoutView(APIView):
                     'message': 'Logged out successfully.'
                 }
             })
-        except Exception as e:
+        except Exception:
             return Response({
                 'success': False,
                 'error': {
                     'code': status.HTTP_400_BAD_REQUEST,
-                    'message': 'Logout failed.',
-                    'details': str(e)
+                    'message': 'The refresh token is invalid or has expired.',
                 },
                 'data': None
             }, status=status.HTTP_400_BAD_REQUEST)

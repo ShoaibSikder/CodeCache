@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: codecache-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: >-
+      python -m pip install -r requirements/production.txt &&
+      python manage.py check --deploy --fail-level ERROR &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput &&
+      python manage.py createcachetable
+    startCommand: >-
+      gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+      --workers 1 --threads 4 --timeout 90 --error-logfile -
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.18"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false

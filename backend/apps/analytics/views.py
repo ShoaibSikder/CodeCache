@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.throttling import ScopedRateThrottle
 from django.utils import timezone
 from django.db.models import Count, Q
 from datetime import timedelta
@@ -20,6 +21,8 @@ class TrackView(APIView):
     Track a page view.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'analytics'
 
     def post(self, request):
         data = request.data
@@ -60,6 +63,8 @@ class TrackSearch(APIView):
     Track a search query.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'analytics'
 
     def post(self, request):
         data = request.data

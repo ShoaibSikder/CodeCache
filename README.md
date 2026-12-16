@@ -24,6 +24,7 @@ CodeCache combines a public learning site with a separately routed admin workspa
 - [Backend Apps](#backend-apps)
 - [Frontend Architecture](#frontend-architecture)
 - [Getting Started](#getting-started)
+- [Free Deployment Guide](docs/DEPLOYMENT.md)
 - [Environment Variables](#environment-variables)
 - [API Overview](#api-overview)
 - [Testing and Verification](#testing-and-verification)
@@ -147,12 +148,12 @@ Frontend route guards are for user experience only. Django REST Framework permis
 | Frontend | React 18, Vite 6, React Router 6 |
 | Styling and UI | Tailwind CSS 3, Radix UI, Framer Motion, Lucide React, Sonner |
 | Charts and API client | Recharts, Axios |
-| Backend | Django 5.0, Django REST Framework, SimpleJWT |
+| Backend | Django 5.2 LTS, Django REST Framework, SimpleJWT |
 | Database | Supabase-hosted PostgreSQL, accessed through Django ORM and psycopg |
 | Media storage | Supabase Storage through a custom Django storage backend |
 | AI | Groq API for Code Doctor and quiz generation |
 | Code execution | JDoodle API, called by the Django backend |
-| Production packages | Gunicorn; WhiteNoise is installed but not currently enabled as middleware |
+| Production packages | Gunicorn and WhiteNoise static-file middleware |
 
 The active persistence layer is the Django ORM with Supabase PostgreSQL. The backend requires a Supabase PostgreSQL `DATABASE_URL`; it does not fall back to SQLite. Prisma is listed as a historical project dependency but is not used by the current application runtime.
 
@@ -344,7 +345,7 @@ The repository includes templates at `backend/.env.example` and `frontend/.env.e
 | `JDOODLE_API_URL` | JDoodle execution API URL |
 | `JDOODLE_VERSION_INDEX` | JDoodle language-version index setting |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origins in production settings |
-| `FRONTEND_URL` | Present in the template, but not currently read by Django settings |
+| `FRONTEND_URL` | Exact HTTPS origin of the deployed Vercel site, allowed by production CORS |
 
 ### Frontend
 
@@ -400,13 +401,7 @@ The frontend build writes deployable static files to `frontend/dist/`. There is 
 
 ## Deployment Notes
 
-- Deploy the Django backend with `config.settings.production`, a production WSGI server such as Gunicorn, and the required environment variables. Set `DJANGO_SETTINGS_MODULE=config.settings.production` in the backend environment.
-- Set strong production secrets and explicit `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` values. Configure HTTPS and the Supabase PostgreSQL connection for the production environment.
-- The production settings write logs to `backend/logs/codecache.log`; create that directory with suitable write permissions or change the logging configuration before deployment.
-- WhiteNoise is included in the requirements, but its middleware is not enabled in the current shared middleware list. Configure static-file serving for the deployment rather than assuming it is active.
-- Build the frontend with `npm run build` and serve `frontend/dist/` from a static hosting provider.
-- Set the production `VITE_API_URL` at build time to the deployed API base URL ending in `/api/v1`.
-- Configure platform health checks against `GET /` and ensure the Supabase Storage bucket and policies match the application’s upload/public-read behavior.
+- Follow the [Render and Vercel deployment guide](docs/DEPLOYMENT.md) for the free hobby setup, environment variables, Supabase connection mode, and first deploy.
 
 ## Security Notes
 
