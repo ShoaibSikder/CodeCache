@@ -4,8 +4,8 @@
   "description": "The Fastest Way to Recall Code",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f7f4",
-  "theme_color": "#2447f5",
+  "background_color": "#fafafd",
+  "theme_color": "#5f3eda",
   "icons": [
     {
       "src": "/favicon.svg",

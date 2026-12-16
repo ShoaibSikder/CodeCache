@@ -1,49 +1,150 @@
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Zap } from 'lucide-react';
-import { DailyChallenge, BugFix } from '../components/Learning.jsx';
-import { ErrorNote, PageSkeleton } from '../components/Skeleton.jsx';
+import { ArrowRight, Flame, Zap, CheckCircle2 } from 'lucide-react';
+import LanguageMark from '../components/LanguageMark.jsx';
+import { ErrorNote, BlockSkeleton, Deferred } from '../components/Skeleton.jsx';
 import { contentAPI, learnAPI, errorMessage } from '../services/api.js';
 import { setPageTitle } from '../lib/site.js';
 
+const DailyChallenge = lazy(() =>
+  import('../components/Learning.jsx').then((m) => ({ default: m.DailyChallenge })),
+);
+const BugFix = lazy(() => import('../components/Learning.jsx').then((m) => ({ default: m.BugFix })));
+
 export default function LearningPath() {
-  const [o, setO] = useState(null); const [langs, setLangs] = useState([]); const [trees, setTrees] = useState({}); const [err, setErr] = useState('');
+  const [stats, setStats] = useState(null);
+  const [courses, setCourses] = useState(null);
+  const [error, setError] = useState('');
+  const [attempt, retry] = useState(0);
   useEffect(() => {
     setPageTitle('Learning path');
-    Promise.all([learnAPI.overview(), contentAPI.languages()]).then(async ([ov, ls]) => {
-      setO(ov); setLangs(ls);
-      const t = {}; for (const l of ls) t[l.slug] = await contentAPI.outline(l.slug); setTrees(t);
-    }).catch(e => setErr(errorMessage(e)));
-  }, []);
-  if (err) return <div className="mx-auto max-w-xl px-4 py-16"><ErrorNote message={err} /></div>;
-  if (!o) return <PageSkeleton />;
-
-  const next = langs.map(l => ({ l, subs: trees[l.slug]?.sections.flatMap(s => s.subsections) || [] }));
-  const nextTopic = next.flatMap(({ l, subs }) => subs.filter(s => !o.completed.includes(s.id)).map(s => ({ l, s })))[0];
-
+    let current = true;
+    async function load() {
+      const [overview, languages] = await Promise.all([learnAPI.overview(), contentAPI.languages()]);
+      if (!current) return;
+      setStats(overview);
+      const results = await Promise.all(
+        languages.map(async (language) => {
+          const outline = await contentAPI.outline(language.slug);
+          const topics = outline.sections.flatMap((s) => s.subsections);
+          const pending = topics.filter((t) => !overview.completed.includes(t.id));
+          return {
+            ...language,
+            total: topics.length,
+            completed: topics.length - pending.length,
+            next: pending[0],
+          };
+        }),
+      );
+      if (current) setCourses(results);
+    }
+    load().catch((e) => {
+      if (current) setError(errorMessage(e));
+    });
+    return () => {
+      current = false;
+    };
+  }, [attempt]);
+  const next =
+    courses?.find((c) => c.next && c.slug === (stats.last_language_slug || stats.last_language)) ||
+    courses?.find((c) => c.next);
+  const hasTopics = courses?.some((c) => c.total);
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Your learning path</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="card p-5"><p className="flex items-center gap-2 text-sm text-muted"><Zap size={16} className="text-xp" aria-hidden="true" />Total XP</p><p className="mt-1 font-display text-3xl font-bold">{o.xp}</p></div>
-        <div className="card p-5"><p className="flex items-center gap-2 text-sm text-muted"><Flame size={16} className="text-xp" aria-hidden="true" />Day streak</p><p className="mt-1 font-display text-3xl font-bold">{o.streak}</p></div>
-        <div className="card p-5"><p className="text-sm text-muted">Topics completed</p><p className="mt-1 font-display text-3xl font-bold">{o.completed.length}</p></div>
+    <div className="wrap py-10">
+      <h1 className="page-title">Your learning path</h1>
+      {stats ? (
+        <div className="mt-5 flex flex-wrap gap-x-7 gap-y-3 text-sm">
+          {[
+            [Zap, stats.xp, 'XP'],
+            [Flame, stats.streak, 'day streak'],
+            [CheckCircle2, stats.completed.length, 'topics completed'],
+          ].map(([Icon, value, label]) => (
+            <span key={label} className="flex items-center gap-2 text-muted">
+              <Icon size={18} className="text-brand" />
+              <strong className="text-lg text-ink">{value}</strong>
+              {label}
+            </span>
+          ))}
+        </div>
+      ) : (
+        !error && <BlockSkeleton label="Loading progress" rows={1} />
+      )}
+      <div className="mt-7 grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="min-w-0">
+          {error ? (
+            <ErrorNote
+              message={error}
+              onRetry={() => {
+                setError('');
+                retry((n) => n + 1);
+              }}
+            />
+          ) : !courses ? (
+            <BlockSkeleton label="Loading topics" rows={7} />
+          ) : (
+            <>
+              <section className="flex flex-wrap items-center justify-between gap-5 rounded-card bg-[rgb(var(--paper))] p-6">
+                <div>
+                  <h2 className="text-xl font-bold">
+                    {next ? 'Up next' : hasTopics ? 'All topics complete' : 'No topics yet'}
+                  </h2>
+                  <p className="mt-1 text-muted">
+                    {next ? next.name + ' · ' + next.next.title : 'Try a practice challenge.'}
+                  </p>
+                </div>
+                {next && (
+                  <Link className="btn-primary" to={'/language/' + next.slug + '#' + next.next.id}>
+                    Continue <ArrowRight size={17} />
+                  </Link>
+                )}
+              </section>
+              <h2 className="mt-9 border-b border-line pb-4 text-xl font-bold">Progress by language</h2>
+              <ul className="divide-y divide-line">
+                {courses.map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      to={'/language/' + c.slug}
+                      className="flex items-center gap-4 py-5 hover:text-brand"
+                    >
+                      <LanguageMark slug={c.slug} size={28} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <strong>{c.name}</strong>
+                          <span className="text-sm text-muted">
+                            {c.completed} of {c.total} topics
+                          </span>
+                        </div>
+                        <progress
+                          aria-label={c.name + ' progress'}
+                          className="mt-2 block h-2 w-full overflow-hidden rounded-full"
+                          max={c.total || 1}
+                          value={c.completed}
+                        />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+        <section className="min-w-0 space-y-5" aria-label="Practice">
+          {[
+            [DailyChallenge, 'Daily challenge', 90],
+            [BugFix, 'Bug fix', 60],
+          ].map(([Challenge, name, xp]) => (
+            <div className="card p-5" key={name}>
+              <h2 className="mb-4 flex items-center justify-between text-lg font-bold">
+                {name}
+                <span className="text-sm font-semibold text-brand">{xp} XP</span>
+              </h2>
+              <Deferred>
+                <Challenge />
+              </Deferred>
+            </div>
+          ))}
+        </section>
       </div>
-
-      <section className="card mt-6 flex flex-wrap items-center justify-between gap-3 p-5">
-        <div><h2 className="font-semibold">{nextTopic ? 'Up next' : 'All topics complete'}</h2><p className="text-sm text-muted">{nextTopic ? `${nextTopic.l.name}: ${nextTopic.s.title}` : 'Try a challenge to keep your streak.'}</p></div>
-        {nextTopic && <Link className="btn-primary" to={`/language/${nextTopic.l.slug}#${nextTopic.s.id}`}>Continue</Link>}
-      </section>
-
-      <section className="mt-8" aria-labelledby="prog"><h2 id="prog" className="mb-3 text-xl font-bold">Progress by language</h2>
-        <ul className="space-y-3">{next.map(({ l, subs }) => { const n = subs.filter(s => o.completed.includes(s.id)).length; const pct = subs.length ? Math.round(n / subs.length * 100) : 0; return (
-          <li key={l.slug} className="card p-4"><div className="flex items-center justify-between"><Link to={`/language/${l.slug}`} className="font-semibold hover:text-brand">{l.name}</Link><span className="text-sm text-muted">{n} of {subs.length} topics</span></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${l.name} progress`}><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div></li>); })}</ul></section>
-
-      <section className="mt-8 grid gap-6 md:grid-cols-2" aria-label="Practice">
-        <div className="card p-5"><h2 className="mb-3 text-lg font-bold">Daily challenge <span className="text-sm font-normal text-muted">90 XP</span></h2><DailyChallenge slug="python" /></div>
-        <div className="card p-5"><h2 className="mb-3 text-lg font-bold">Bug fix <span className="text-sm font-normal text-muted">60 XP</span></h2><BugFix /></div>
-      </section>
     </div>
   );
 }

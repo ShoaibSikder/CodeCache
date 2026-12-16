@@ -3,40 +3,173 @@
 @tailwind utilities;
 
 :root {
-  --bg: 246 247 244; --surface: 255 255 255; --ink: 16 24 40; --muted: 82 92 108; --line: 221 225 217;
-  --brand: 36 71 245; --on-brand: 255 255 255; --xp: 245 183 0; --ok: 21 118 74; --danger: 196 36 36; --code: 15 23 42; --logo: 229 56 59;
+  --bg: 250 250 253;
+  --surface: 255 255 255;
+  --ink: 29 27 46;
+  --muted: 94 93 113;
+  --line: 226 225 235;
+  --brand: 95 62 218;
+  --on-brand: 255 255 255;
+  --xp: 177 93 4;
+  --ok: 20 118 83;
+  --danger: 188 42 66;
+  --code: 30 30 46;
+  --paper: 244 242 254;
 }
 .dark {
-  --bg: 14 17 23; --surface: 22 27 36; --ink: 235 238 244; --muted: 156 166 183; --line: 42 49 62;
-  --brand: 128 152 255; --on-brand: 10 14 28; --xp: 250 196 40; --ok: 74 200 140; --danger: 255 120 120; --code: 8 11 17; --logo: 244 82 82;
+  color-scheme: dark;
+  --bg: 21 21 31;
+  --surface: 30 30 45;
+  --ink: 245 244 252;
+  --muted: 182 180 203;
+  --line: 57 56 77;
+  --brand: 182 162 255;
+  --on-brand: 29 22 58;
+  --xp: 250 196 88;
+  --ok: 96 216 160;
+  --danger: 255 141 154;
+  --code: 15 15 25;
+  --paper: 38 34 59;
 }
-
 @layer base {
-  html { scroll-behavior: smooth; }
-  body { @apply bg-bg text-ink font-sans antialiased; line-height: 1.6; overflow-x: clip; }
-  img, svg, video { max-width: 100%; }
-  h1, h2, h3, h4 { @apply font-display tracking-tight; }
-  :focus-visible { outline: 3px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 6px; }
-  ::selection { background: rgb(var(--brand) / 0.25); }
+  html {
+    scroll-padding-top: 5rem;
+    scrollbar-color: rgb(var(--muted) / 0.5) transparent;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    line-height: 1.6;
+  }
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.04em;
+  }
+  p,
+  h1,
+  h2,
+  h3,
+  pre.whitespace-pre-wrap {
+    overflow-wrap: anywhere;
+  }
+  :focus-visible {
+    outline: 3px solid rgb(var(--brand));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: rgb(var(--brand) / 0.23);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    min-width: 0;
+  }
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
-
 @layer components {
-  /* One button system: 44px minimum touch target (Fitts' law / WCAG 2.5.5) */
-  .btn { @apply inline-flex min-h-[44px] whitespace-nowrap items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-brand text-on-brand hover:brightness-110; }
-  .btn-ghost { @apply btn border border-line bg-surface text-ink hover:bg-bg; }
-  .btn-icon { @apply inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-line/60 hover:text-ink; }
-  .input { @apply min-h-[44px] w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted; }
-  .card { @apply rounded-card border border-line bg-surface; }
-  .prose-cc { @apply max-w-[68ch]; }
+  .wrap {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
+  }
+  .btn {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-on-brand hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-surface text-ink hover:border-brand/60 hover:text-brand;
+  }
+  .btn-icon {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-line/60 hover:text-ink;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-brand;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-danger;
+  }
+  .card {
+    @apply rounded-card border border-line bg-surface;
+  }
+  .prose-cc {
+    @apply max-w-[68ch] leading-7;
+  }
+  .page-title {
+    @apply text-3xl font-bold sm:text-4xl;
+  }
+  .auth-field {
+    background: radial-gradient(ellipse at 50% 42%, rgb(var(--brand) / 0.11), transparent 66%);
+  }
 }
-
-.skeleton { background: linear-gradient(90deg, rgb(var(--line)/.5), rgb(var(--line)/.9), rgb(var(--line)/.5)); background-size: 200% 100%; animation: sk 1.4s infinite; border-radius: 8px; }
-@keyframes sk { to { background-position: -200% 0; } }
-
-.safe-b { padding-bottom: env(safe-area-inset-bottom, 0px); }
-.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--line) / 0.55), rgb(var(--line)), rgb(var(--line) / 0.55));
+  background-size: 200% 100%;
+  animation: sk 1.5s infinite;
+  border-radius: 8px;
+}
+@keyframes sk {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (max-width: 360px) {
+  header .wrap {
+    padding-inline: 10px;
+  }
+}
+progress {
+  background: rgb(var(--line));
+  accent-color: rgb(var(--brand));
+}
+progress::-webkit-progress-bar {
+  background: rgb(var(--line));
+}
+progress::-webkit-progress-value {
+  background: rgb(var(--brand));
+}
+progress::-moz-progress-bar {
+  background: rgb(var(--brand));
+}
+.safe-b {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+  input.input,
+  textarea.input,
+  select.input {
+    font-size: 16px;
+  }
+}

@@ -2,7 +2,7 @@
 
 <h1 align="center">CodeCache</h1>
 
-<p align="center"><strong>The fastest way to recall code.</strong><br />A learning and reference workspace for developers to browse programming topics, run code, get AI-assisted explanations, and track what they have learned.</p>
+<p align="center"><strong>Learn code. Recall it faster.</strong><br />A learning and reference workspace for developers to browse programming topics, run code, get AI-assisted explanations, and track what they have learned.</p>
 
 CodeCache combines a public learning site with a separately routed admin workspace. Learning content is organized as languages, sections, subsections, and individual content items, so explanations, code samples, notes, and warnings stay easy to browse and manage.
 
@@ -34,15 +34,36 @@ CodeCache combines a public learning site with a separately routed admin workspa
 
 ## Screenshots
 
-Screenshots are stored in `frontend/public/system images/`.
+![Library with snippet search, learning path and a runnable Python example](docs/ui/home.png)
 
-| Screen | Preview |
-|---|---|
-| Home and language catalog | ![CodeCache home page](frontend/public/system%20images/home.png) |
-| Sign in | ![CodeCache sign-in page](frontend/public/system%20images/login.png) |
-| Registration | ![CodeCache registration page](frontend/public/system%20images/registration.png) |
-| Code playground | ![CodeCache playground](frontend/public/system%20images/playground.png) |
-| Administration | ![CodeCache admin panel](frontend/public/system%20images/admin%20panel.png) |
+**Quick reference** and **guided learning** share the home screen. Search for a topic, edit and run an example, or choose **Start learning** to open your personal path. The library switches between grid and list views and groups content by language, framework, database and operating system.
+
+| Learning path | Topic reader in dark mode |
+| --- | --- |
+| ![Progress and next topic](docs/ui/learn.png) | ![Python lesson with an editable example](docs/ui/reader.png) |
+| **Playground** | **Administration** |
+| ![Editor with standard input, output and Code Doctor](docs/ui/playground.png) | ![Administrator overview with daily views and ranked activity](docs/ui/admin.png) |
+
+<details>
+<summary>Mobile navigation and account screens</summary>
+
+<p align="center"><img src="docs/ui/mobile.png" width="300" alt="Home on mobile with persistent bottom navigation" /></p>
+
+| Sign in | Registration |
+| --- | --- |
+| ![Sign in](docs/ui/login.png) | ![Create an account](docs/ui/registration.png) |
+
+</details>
+
+Screenshots use the built-in mock API. The sample accounts, activity and progress are local test data.
+
+### Using the interface
+
+- Press `/` to focus search. Use the arrow keys to choose a suggestion, Enter to open it and Escape to dismiss the menu.
+- Choose **Learn** to resume the next incomplete topic, review progress by language or try a challenge. Signing in from a protected page returns you to it.
+- In the playground, press **Ctrl + Enter** or **⌘ + Enter** to run code. Switching runtimes keeps separate drafts until you leave the page. Open **Code Doctor** to review a copy of the current draft.
+- Use the theme button to switch between light and dark. The first visit follows your system preference. On phones, Library, Learn, Playground and Saved stay in the bottom navigation.
+
 
 ## Core Features
 
@@ -206,6 +227,12 @@ Tracks page views and searches, returns popular content, and supplies protected 
 Contains shared UUID/timestamp model behavior, role constants and permissions, validators, pagination, and API error handling.
 
 ## Frontend Architecture
+
+The shared layout keeps navigation available while page modules load. The catalog, footer and practice tools load as they approach the viewport. Long references fetch the first section with the outline and request later sections near the reader’s position. The playground loads Code Doctor when opened.
+
+`components/Skeleton.jsx` provides route and section placeholders. Search suggestions, topic content, notes, quizzes, execution results, progress and admin data show local loading states. Skeleton motion respects reduced-motion preferences.
+
+`src/index.css` defines theme colors and shared controls. DM Sans and Newsreader ship locally through Fontsource. See [the interface guide](DESIGN.md) and [product principles](PRODUCT.md) for design decisions.
 
 ### `App.jsx`
 

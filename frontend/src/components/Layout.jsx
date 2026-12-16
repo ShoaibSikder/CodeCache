@@ -1,53 +1,158 @@
-import { Suspense, useEffect, useState } from 'react';
-import { PageSkeleton } from './Skeleton.jsx';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, Bookmark, Moon, Search, Sun, Terminal, Trophy, User, X } from 'lucide-react';
+import { Library, Bookmark, Moon, Search, Sun, SquareTerminal, GraduationCap, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { contentAPI } from '../services/api.js';
+import { PageSkeleton, Skeleton, Deferred } from './Skeleton.jsx';
 import SearchBox from './SearchBox.jsx';
-import Footer from './Footer.jsx';
 import Logo from './Logo.jsx';
 
-const NAV = [['/', 'Library', BookOpen], ['/playground', 'Playground', Terminal], ['/learn', 'Learn', Trophy], ['/saved', 'Saved', Bookmark]];
-const top = ({ isActive }) => `flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${isActive ? 'bg-brand/10 text-brand' : 'text-muted hover:text-ink'}`;
-const tab = ({ isActive }) => `flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`;
+const Footer = lazy(() => import('./Footer.jsx'));
+const NAV = [
+  ['/', 'Library', Library],
+  ['/learn', 'Learn', GraduationCap],
+  ['/playground', 'Playground', SquareTerminal],
+  ['/saved', 'Saved', Bookmark],
+];
 
 export default function Layout() {
-  const { user, isAdmin } = useAuth();
+  const { user, ready, isAdmin } = useAuth();
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [find, setFind] = useState(false);
-  const loc = useLocation();
+  const { pathname, hash, search } = useLocation();
+  const pageSearch = pathname === '/' || pathname === '/search';
 
-  useEffect(() => { setFind(false); if (!loc.hash) window.scrollTo(0, 0); contentAPI.track(loc.pathname); }, [loc.pathname]);
-  useEffect(() => { if (loc.hash) setTimeout(() => document.getElementById(loc.hash.slice(1))?.scrollIntoView(), 350); }, [loc.hash, loc.pathname]);
+  useEffect(() => {
+    setFind(false);
+    if (!hash) window.scrollTo(0, 0);
+    if (hash === '#languages') document.getElementById('languages')?.scrollIntoView();
+  }, [pathname, hash, search]);
+  useEffect(() => {
+    contentAPI.track(pathname);
+  }, [pathname]);
+  useEffect(() => {
+    function shortcut(e) {
+      if (pageSearch || e.ctrlKey || e.metaKey || e.altKey || e.target.isContentEditable) return;
+      if (e.key === 'Escape') setFind(false);
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+        e.preventDefault();
+        setFind(true);
+      }
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [pageSearch]);
   const toggle = () => {
-    const next = !dark; setDark(next); document.documentElement.classList.toggle('dark', next);
-    try { localStorage.setItem('cc_theme', next ? 'dark' : 'light'); } catch { /* ignore */ }
+    setDark(!dark);
+    document.documentElement.classList.toggle('dark', !dark);
+    try {
+      localStorage.setItem('cc_theme', dark ? 'light' : 'dark');
+    } catch {
+      /* session only */
+    }
   };
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand">Skip to content</a>
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
-          <Link to="/" aria-label="CodeCache home" className="mr-2 rounded-lg"><Logo /></Link>
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">{NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} className={top}>{label}</NavLink>)}</nav>
-          <div className="ml-auto hidden w-72 lg:block xl:w-80"><SearchBox /></div>
-          <button onClick={() => setFind(f => !f)} className="btn-icon ml-auto lg:hidden" aria-label={find ? 'Close search' : 'Search'} aria-expanded={find}>{find ? <X size={20} /> : <Search size={20} />}</button>
-          <button onClick={toggle} className="btn-icon" aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun size={20} /> : <Moon size={20} />}</button>
-          {isAdmin && <Link to="/admin" className="btn-ghost hidden md:inline-flex">Admin</Link>}
-          {user ? <Link to="/profile" className="btn-icon" aria-label="Your profile"><User size={20} /></Link>
-            : <><Link to="/login" className="btn-ghost hidden sm:inline-flex">Sign in</Link><Link to="/register" className="btn-primary px-3 sm:px-4">Sign up</Link></>}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-brand focus:p-3 focus:text-on-brand"
+      >
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-40 border-b border-line bg-surface">
+        <div className="wrap flex h-16 items-center md:h-[74px] md:max-lg:px-4">
+          <Link to="/" aria-label="CodeCache home">
+            <Logo />
+          </Link>
+          <nav
+            aria-label="Primary"
+            className="safe-b fixed inset-x-0 bottom-0 flex justify-around border-t border-line bg-surface md:static md:ml-5 md:h-full md:gap-3 md:border-0 lg:ml-16 lg:gap-8"
+          >
+            {NAV.map(([to, label, Icon]) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  'flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 border-b-[3px] pt-1 text-xs font-semibold transition-colors md:flex-none md:flex-row md:gap-2 md:text-sm lg:text-[15px] ' +
+                  (isActive || (to === '/' && pathname.startsWith('/language/'))
+                    ? 'border-brand text-brand'
+                    : 'border-transparent text-muted hover:text-ink')
+                }
+              >
+                <Icon
+                  className="h-5 w-5 shrink-0 md:hidden lg:block lg:h-[18px] lg:w-[18px]"
+                  aria-hidden="true"
+                />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center lg:gap-2">
+            {!pageSearch && (
+              <button
+                onClick={() => setFind(!find)}
+                className="btn-icon max-[360px]:w-8"
+                aria-label={find ? 'Close search' : 'Search'}
+                aria-expanded={find}
+              >
+                {find ? <X size={20} /> : <Search size={20} />}
+              </button>
+            )}
+            <button
+              onClick={toggle}
+              className="btn-icon max-[360px]:w-8"
+              aria-label={dark ? 'Use light theme' : 'Use dark theme'}
+            >
+              {dark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+            <span className="mx-1 hidden h-6 w-px bg-line lg:block" />
+            {!ready ? (
+              <Skeleton className="h-10 w-20" />
+            ) : user ? (
+              <>
+                {isAdmin && (
+                  <Link to="/admin" className="btn hidden lg:flex">
+                    Admin
+                  </Link>
+                )}
+                <Link
+                  to="/profile"
+                  aria-label="Your profile"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-brand/10 font-bold uppercase text-brand"
+                >
+                  {(user.username || user.email)[0]}
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn px-2 hover:text-brand lg:px-4">
+                  Sign in
+                </Link>
+                <Link to="/register" className="btn-primary hidden min-h-10 sm:flex md:max-lg:hidden">
+                  Sign up
+                </Link>
+              </>
+            )}
+          </div>
         </div>
-        {find && <div className="border-t border-line px-4 py-3 lg:hidden"><SearchBox autoFocus /></div>}
+        {find && !pageSearch && (
+          <div className="mx-auto max-w-2xl px-4 pb-4">
+            <SearchBox autoFocus />
+          </div>
+        )}
       </header>
-
-      <main id="main" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0"><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></main>
-      <div className="bg-surface pb-[72px] md:pb-0"><Footer /></div>
-
-      <nav aria-label="Primary mobile" className="safe-b fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface/95 backdrop-blur md:hidden">
-        {NAV.map(([to, label, Icon]) => <NavLink key={to} to={to} end={to === '/'} className={tab}><Icon size={22} aria-hidden="true" />{label}</NavLink>)}
-      </nav>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <Suspense fallback={<PageSkeleton />}>
+          <Outlet />
+        </Suspense>
+      </main>
+      <div className="pb-20 md:pb-0">
+        <Deferred fallback={<Skeleton className="mx-auto my-6 h-20 w-4/5" />}>
+          <Footer />
+        </Deferred>
+      </div>
     </div>
   );
 }

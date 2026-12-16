@@ -22,7 +22,14 @@ function Guard({ children, admin = false }) {
   const { user, ready, isAdmin } = useAuth();
   const loc = useLocation();
   if (!ready) return <PageSkeleton />;
-  if (!user) return <Navigate to={admin ? '/admin/login' : '/login'} state={{ from: loc.pathname }} replace />;
+  if (!user)
+    return (
+      <Navigate
+        to={admin ? '/admin/login' : '/login'}
+        state={{ from: loc.pathname + loc.search + loc.hash }}
+        replace
+      />
+    );
   if (admin && !isAdmin) return <Navigate to="/" replace />;
   return children || <Outlet />;
 }
@@ -48,11 +55,32 @@ export default function App() {
           <Route path="/language/:slug" element={<LanguagePage />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/playground" element={<Playground />} />
-          <Route path="/login" element={<AuthPage mode="login" />} />
-          <Route path="/register" element={<AuthPage mode="register" />} />
-          <Route path="/saved" element={<Guard><SavedItems /></Guard>} />
-          <Route path="/learn" element={<Guard><LearningPath /></Guard>} />
-          <Route path="/profile" element={<Guard><Profile /></Guard>} />
+          <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+          <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+          <Route
+            path="/saved"
+            element={
+              <Guard>
+                <SavedItems />
+              </Guard>
+            }
+          />
+          <Route
+            path="/learn"
+            element={
+              <Guard>
+                <LearningPath />
+              </Guard>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <Guard>
+                <Profile />
+              </Guard>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

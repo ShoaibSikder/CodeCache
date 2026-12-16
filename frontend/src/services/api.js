@@ -85,7 +85,7 @@ export const authAPI = {
   logout: () => pick(() => Promise.resolve(), () => http.post('/auth/logout/', { refresh: tokens.refresh }).catch(() => {})),
 };
 export const contentAPI = {
-  languages: () => cached('languages:catalog-v3', () => pick(() => mock.languages(), async () => normalizeLanguages(await d(http.get('/languages/'))))),
+  languages: () => cached('languages:catalog-v4', () => pick(() => mock.languages(), async () => normalizeLanguages(await d(http.get('/languages/'))))),
   outline: (slug, initial = false) => cached(`language:${slug}:outline:${initial}`, () =>
     pick(() => mock.language(slug), () => d(http.get(`/languages/${slug}/outline/`, { params: { initial: initial ? 1 : 0 } })))),
   sectionItems: (slug, id) => cached(`language:${slug}:section:${id}`, () =>
@@ -97,7 +97,7 @@ export const contentAPI = {
     return {
       languages: grouped.languages || [],
       topics: (grouped.subsections || []).map(item => ({ ...item, title: item.title, language: item.language?.name, slug: item.language?.slug, section: item.section?.title })),
-      snippets: (grouped.content_items || []).map(item => ({ ...item, title: item.subsection?.title || item.preview, preview: item.preview || '', slug: item.language?.slug, language: item.language?.name, topic: item.subsection?.title })),
+      snippets: (grouped.content_items || []).map(item => ({ ...item, section: item.section?.title, topicId: item.content_type === "code" ? item.id : item.subsection?.id, title: item.subsection?.title || item.preview, preview: item.preview || '', slug: item.language?.slug, language: item.language?.name, topic: item.subsection?.title })),
     };
   })),
   suggestions: (q) => pick(() => mock.suggestions(q), async () => {

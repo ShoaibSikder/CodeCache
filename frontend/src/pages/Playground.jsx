@@ -1,49 +1,181 @@
-import { useEffect, useState } from 'react';
-import { Play } from 'lucide-react';
-import { CodeDoctor } from '../components/Learning.jsx';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Play, Stethoscope, Terminal, SquareCode } from 'lucide-react';
+import { BlockSkeleton, Skeleton } from '../components/Skeleton.jsx';
+import LanguageMark from '../components/LanguageMark.jsx';
 import { toolsAPI, errorMessage } from '../services/api.js';
 import { setPageTitle } from '../lib/site.js';
 
-const STARTER = { python: 'print("Hello, CodeCache")', javascript: 'console.log("Hello, CodeCache");', cpp: '#include <iostream>\nint main() { std::cout << "Hello"; }' };
-const LABEL = { cpp: 'C++', javascript: 'JavaScript', python: 'Python' };
+const Doctor = lazy(() => import('../components/Learning.jsx').then((m) => ({ default: m.CodeDoctor })));
+const STARTER = {
+  python: 'def greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("CodeCache"))',
+  javascript: 'console.log("Hello, CodeCache");',
+  cpp: '#include <iostream>\nint main() { std::cout << "Hello"; }',
+};
+const LABEL = { cpp: 'C++', javascript: 'JavaScript', python: 'Python', java: 'Java', c: 'C', go: 'Go' };
 
 export default function Playground() {
-  const [langs, setLangs] = useState(['python', 'javascript', 'cpp']); const [lang, setLang] = useState('python');
-  const [code, setCode] = useState(STARTER.python); const [stdin, setStdin] = useState(''); const [out, setOut] = useState(null); const [busy, setBusy] = useState(false);
-  useEffect(() => { setPageTitle('Playground'); toolsAPI.runtimes().then(setLangs).catch(() => {}); }, []);
-
-  const run = async () => {
-    setBusy(true); setOut(null);
-    try { setOut(await toolsAPI.run(lang, code, stdin)); } catch (e) { setOut({ status: 'Error', stderr: errorMessage(e, 'The runner is unavailable. Try again in a moment.') }); } finally { setBusy(false); }
-  };
-  const onKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run(); };
-
+  const [langs, setLangs] = useState(null);
+  const [lang, setLang] = useState('python');
+  const [drafts, setDrafts] = useState(STARTER);
+  const [stdin, setStdin] = useState('');
+  const [out, setOut] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [doctor, setDoctor] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const code = drafts[lang] || '';
+  useEffect(() => {
+    setPageTitle('Playground');
+    toolsAPI
+      .runtimes()
+      .then((data) => {
+        if (!data.length) throw Error();
+        setLangs(data);
+        if (!data.includes('python')) setLang(data[0]);
+      })
+      .catch(() => {
+        setLangs(Object.keys(STARTER));
+        setFallback(true);
+      });
+  }, []);
+  async function run() {
+    if (busy || !langs || !code.trim()) return;
+    setBusy(true);
+    setOut(null);
+    try {
+      setOut(await toolsAPI.run(lang, code, stdin));
+    } catch (e) {
+      setOut({
+        status: 'Error',
+        stderr: errorMessage(e, 'The runner is unavailable. Try again in a moment.'),
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  function shortcut(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      run();
+    }
+  }
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="text-3xl font-bold">Playground</h1>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="space-y-3">
-          <div className="flex items-end gap-3">
-            <div className="flex-1"><label htmlFor="lang" className="mb-1 block text-sm font-medium">Language</label>
-              <select id="lang" className="input" value={lang} onChange={(e) => { setLang(e.target.value); if (STARTER[e.target.value] && code === STARTER[lang]) setCode(STARTER[e.target.value]); }}>
-                {langs.map(l => <option key={l} value={l}>{LABEL[l] || l}</option>)}</select></div>
-            <button className="btn-primary" onClick={run} disabled={busy}><Play size={16} aria-hidden="true" />{busy ? 'Running…' : 'Run'}</button>
-          </div>
-          <label htmlFor="src" className="sr-only">Source code</label>
-          <textarea id="src" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={onKey} spellCheck={false} rows={14} className="block w-full rounded-card border border-line bg-code p-4 font-mono text-sm leading-6 text-[#e6eaf2]" />
-          <p className="hidden text-xs text-muted sm:block">Ctrl/⌘ + Enter to run</p>
-          <label htmlFor="stdin" className="block text-sm font-medium">Standard input (optional)</label>
-          <textarea id="stdin" value={stdin} onChange={(e) => setStdin(e.target.value)} rows={2} className="input py-2 font-mono" />
-        </div>
-        <div className="space-y-6">
-          <section aria-labelledby="out"><h2 id="out" className="mb-2 text-lg font-semibold">Output</h2>
-            <div role="status" aria-live="polite" className="min-h-[140px] rounded-card border border-line bg-code p-4 font-mono text-sm text-[#e6eaf2]">
-              {busy && 'Running…'}{!busy && !out && <span className="text-[#9aa7bd]">Run your code to see output here.</span>}
-              {out && <><p className="mb-2 text-xs text-[#9aa7bd]">{out.status}{out.time && ` · ${out.time}s`}{out.memory && ` · ${out.memory} KB`}</p>{out.stdout && <pre className="whitespace-pre-wrap">{out.stdout}</pre>}{out.stderr && <pre className="whitespace-pre-wrap text-[#ff9b9b]">{out.stderr}</pre>}</>}
-            </div></section>
-          <section className="card p-5"><h2 className="mb-3 text-lg font-semibold">Code Doctor</h2><CodeDoctor key={lang} language={lang} initial="" /></section>
+    <div className="wrap py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="page-title">Playground</h1>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-xs text-muted sm:block">Ctrl / ⌘ + Enter</span>
+          <button className="btn-primary" disabled={busy || !langs || !code.trim()} onClick={run}>
+            <Play size={15} fill="currentColor" />
+            {busy ? 'Running…' : 'Run code'}
+          </button>
         </div>
       </div>
+      {fallback && (
+        <p role="status" className="mb-3 text-sm text-muted">
+          Couldn’t load runtimes. Showing the default languages.
+        </p>
+      )}
+      <div onKeyDown={shortcut} className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+        <section
+          className="flex min-w-0 flex-col overflow-hidden rounded-card bg-code text-[#eceafa]"
+          aria-label="Editor"
+        >
+          <div className="flex min-h-16 items-center justify-between gap-2 border-b border-white/10 px-5 text-sm">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <SquareCode size={18} />
+              Source code
+            </h2>
+            {langs ? (
+              <label className="flex items-center gap-2">
+                <LanguageMark slug={lang} size={20} />
+                <select
+                  aria-label="Language"
+                  className="h-11 max-w-[140px] bg-code font-medium"
+                  value={lang}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setLang(e.target.value);
+                    setOut(null);
+                  }}
+                >
+                  {langs.map((l) => (
+                    <option key={l} value={l}>
+                      {LABEL[l] || l}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <div className="dark">
+                <Skeleton className="h-8 w-24" />
+              </div>
+            )}
+          </div>
+          <textarea
+            aria-label="Source code"
+            value={code}
+            onChange={(e) => setDrafts({ ...drafts, [lang]: e.target.value })}
+            spellCheck={false}
+            rows={12}
+            className="block min-h-[260px] w-full flex-1 resize-y bg-transparent p-5 font-mono text-[15px] leading-7 focus-visible:outline-offset-[-4px]"
+          />
+        </section>
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="card p-5">
+            <label htmlFor="stdin" className="block text-sm font-semibold">
+              Standard input <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <textarea
+              id="stdin"
+              value={stdin}
+              onChange={(e) => setStdin(e.target.value)}
+              rows={2}
+              placeholder="Input for your program"
+              className="input mt-3 block bg-bg py-3 font-mono"
+            />
+          </div>
+          <section aria-labelledby="out" className="card min-h-[220px] flex-1">
+            <h2 id="out" className="flex items-center gap-2 border-b border-line p-5 font-semibold">
+              <Terminal size={18} />
+              Output
+            </h2>
+            <div role="status" className="p-5 text-sm">
+              {busy ? (
+                <BlockSkeleton label="Running code" />
+              ) : !out ? (
+                <p className="text-muted">Run your code to see the output here.</p>
+              ) : (
+                <>
+                  <p className="mb-3 text-xs text-muted">
+                    {out.status}
+                    {out.time && ' · ' + out.time + 's'}
+                    {out.memory && ' · ' + out.memory + ' KB'}
+                  </p>
+                  <pre className="whitespace-pre-wrap">{out.stdout}</pre>
+                  <pre className="whitespace-pre-wrap text-danger">{out.stderr}</pre>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+      <section className="card mt-5 px-5">
+        <button
+          className="flex min-h-16 w-full items-center gap-3 text-left font-semibold"
+          aria-expanded={doctor}
+          onClick={() => setDoctor(!doctor)}
+        >
+          <Stethoscope size={19} className="text-brand" />
+          Code Doctor<span className="ml-auto text-sm text-brand">{doctor ? 'Close' : 'Review code'}</span>
+        </button>
+        {doctor && (
+          <div className="pb-5">
+            <Suspense fallback={<BlockSkeleton />}>
+              <Doctor key={lang} language={lang} initial={code} />
+            </Suspense>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

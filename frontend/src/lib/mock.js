@@ -53,7 +53,7 @@ const award = (x, xp) => {
 };
 
 export const mock = {
-  languages: () => wait(tree.map(({ sections, ...l }) => ({ ...l, topic_count: sections.reduce((n, s) => n + s.subsections.length, 0) }))),
+  languages: () => wait(tree.map(({ sections, ...l }) => ({ ...l, topic_count: sections.length }))),
   language: (slug) => { const l = tree.find(x => x.slug === slug); return l ? wait(l) : reject('Language not found', 404); },
   search(q) {
     if (q.trim().length < 2) return reject('Enter at least 2 characters.');
@@ -61,7 +61,7 @@ export const mock = {
     tree.forEach(l => (l.name + l.description).toLowerCase().includes(k) && out.languages.push({ slug: l.slug, name: l.name, description: l.description }));
     flat().forEach(({ l, s, ss }) => {
       if ((ss.title + s.title).toLowerCase().includes(k)) out.topics.push({ id: ss.id, title: ss.title, section: s.title, language: l.name, slug: l.slug });
-      ss.items.filter(i => JSON.stringify(i.data).toLowerCase().includes(k)).forEach(i => out.snippets.push({ id: i.id, title: i.data.title || ss.title, preview: (i.data.code || i.data.text || '').slice(0, 90), language: l.name, slug: l.slug, topic: ss.title }));
+      ss.items.filter(i => JSON.stringify(i.data).toLowerCase().includes(k)).forEach(i => out.snippets.push({ id: i.id, topicId: ss.id, title: i.data.title || ss.title, preview: (i.data.code || i.data.text || '').slice(0, 90), language: l.name, slug: l.slug, topic: ss.title }));
     });
     return wait(out, 200);
   },
