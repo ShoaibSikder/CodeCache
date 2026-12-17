@@ -84,15 +84,21 @@ export default function ContentRenderer({ item, language, savedIds = [], onSaved
         </aside>
       );
     }
-    case 'image':
+    case 'image': {
+      const width = Number(d.width);
+      const height = Number(d.height);
       return (
         <img
           src={d.url}
-          alt={d.alt || ''}
+          alt={d.alt || d.title || ''}
+          width={Number.isFinite(width) && width > 0 ? width : undefined}
+          height={Number.isFinite(height) && height > 0 ? height : undefined}
           loading="lazy"
+          decoding="async"
           className="max-w-full rounded-card border border-line"
         />
       );
+    }
     case 'divider':
       return <hr className="border-line" />;
     default:

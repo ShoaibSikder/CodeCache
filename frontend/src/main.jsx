@@ -9,6 +9,8 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import './index.css';
 
+document.getElementById('seo-fallback')?.remove();
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

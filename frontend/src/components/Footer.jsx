@@ -16,6 +16,7 @@ const navigation = [
   ['Explore', [
     ['Home', '/'],
     ['Library', '/#languages'],
+    ['Programming guides', '/guides'],
     ['Search snippets', '/search'],
     ['Playground', '/playground'],
   ]],
@@ -66,7 +67,7 @@ export default function Footer() {
                 height="60"
                 loading="lazy"
                 decoding="async"
-                alt=""
+                alt="Portrait of Md. Shoaib Sikder"
                 className="h-[60px] w-[60px] shrink-0 rounded-full border-2 border-line object-cover"
               />
               <div>

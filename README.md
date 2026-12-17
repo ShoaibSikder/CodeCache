@@ -403,6 +403,12 @@ The frontend build writes deployable static files to `frontend/dist/`. There is 
 
 - Follow the [Render and Vercel deployment guide](docs/DEPLOYMENT.md) for the free hobby setup, environment variables, Supabase connection mode, and first deploy.
 
+## Search visibility
+
+- Public catalog and guide pages are pre-rendered during the Vercel build with unique metadata and structured data.
+- The Vercel build reads the public Render language catalog to generate `sitemap.xml` and `llms.txt`; ensure `VITE_API_URL` points to the live API and `VITE_USE_MOCK=false` is set.
+- See [SEO setup, keyword map, and post-deployment checks](docs/SEO.md). Search Console/Bing verification and Google indexing requests require the site owner’s accounts; IndexNow submissions can be sent with the prepared manual script.
+
 ## Security Notes
 
 - Keep `.env` files and all service credentials out of version control.

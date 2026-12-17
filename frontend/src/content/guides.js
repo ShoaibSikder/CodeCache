@@ -1,0 +1,118 @@
+export const GUIDE_PUBLISHED_ON = '2026-12-17';
+
+export const GUIDES = [
+  {
+    slug: 'start-learning-programming',
+    title: 'How do you start learning to program?',
+    seoTitle: 'Start Learning Programming | CodeCache',
+    keyword: 'how to learn programming',
+    relatedKeywords: ['programming for beginners', 'learn coding step by step', 'how to practice programming'],
+    description: 'A practical way to start programming: choose one language, work through small examples, and practice changing code one idea at a time.',
+    answer: 'Start with one language and one small idea at a time. Read a short explanation, type the example yourself, change one value, and predict the result before running it. Keep a note of what surprised you. This feedback loop builds understanding more reliably than collecting tutorials or copying a finished project.',
+    sections: [
+      { heading: 'Choose a language for a goal', paragraphs: ['If you want to make web pages interactive, JavaScript is a direct place to begin. If you want a readable general-purpose language, start with Python. The first choice is a starting point, not a permanent commitment.'] },
+      { heading: 'Practice one concept at a time', paragraphs: ['Work through a short example, then change its input or one line of logic. Before running it, write down what you expect. Comparing that prediction with the result teaches you how the code behaves.'] },
+      { heading: 'Keep a small learning record', paragraphs: ['Save the error messages you had to solve and the examples that helped. Revisit them later and try to recreate the solution without looking. A compact reference is more useful than a folder of code you cannot explain.'] },
+    ],
+    faq: [
+      { question: 'Do I need advanced math to start programming?', answer: 'No. Most beginner programming exercises use basic arithmetic and logical reasoning. You can learn more specialized mathematics later if your goals require it.' },
+      { question: 'Should I learn several languages at once?', answer: 'Usually, focus on one language until variables, conditions, loops, and functions feel familiar. Add another language when a project gives you a clear reason.' },
+    ],
+    related: [{ label: 'Browse the programming library', path: '/#languages' }, { label: 'Practice in the code playground', path: '/playground' }],
+  },
+  {
+    slug: 'choose-first-programming-language',
+    title: 'How do you choose your first programming language?',
+    seoTitle: 'Choose Your First Programming Language | CodeCache',
+    keyword: 'best first programming language',
+    relatedKeywords: ['which programming language to learn first', 'beginner programming language', 'Python or JavaScript for beginners'],
+    description: 'Choose a first programming language by matching it to your goal, then learn core ideas before deciding whether to switch.',
+    answer: 'There is no single best first language for everyone. Choose one that matches what you want to make: Python is readable for general programming and automation, JavaScript runs in web pages, and C makes low-level memory and data representation explicit. Start with the basics, then switch only when a project gives you a reason.',
+    sections: [
+      { heading: 'Start from what you want to build', paragraphs: ['For interactive websites, learn HTML and CSS alongside JavaScript. For scripts and general-purpose exercises, Python has readable syntax. For understanding memory and compiled programs, C offers a closer view of those ideas.'] },
+      { heading: 'Look for a useful learning path', paragraphs: ['A language is easier to learn when you can find clear explanations, examples you can run, and exercises that increase gradually. Check that the material explains why a program works, not only what to type.'] },
+      { heading: 'Reuse the ideas when you switch', paragraphs: ['Variables, conditions, loops, functions, and data structures appear in many languages. Once you understand those ideas, learning new syntax becomes a smaller part of the work.'] },
+    ],
+    faq: [
+      { question: 'Is Python the easiest language for a beginner?', answer: 'Python has readable syntax and is often a comfortable first language, but the right choice depends on what you want to build and how you prefer to learn.' },
+      { question: 'Can I change languages later?', answer: 'Yes. Programming concepts transfer between languages. You will still need to learn each language’s syntax, tools, and conventions.' },
+    ],
+    related: [{ label: 'Explore Python topics', path: '/language/python' }, { label: 'Explore JavaScript topics', path: '/language/javascript' }],
+  },
+  {
+    slug: 'what-to-learn-first-in-python',
+    title: 'What should you learn first in Python?',
+    seoTitle: 'Python Tutorial and Examples | CodeCache',
+    keyword: 'Python tutorial for beginners',
+    relatedKeywords: ['Python basics', 'Python code examples', 'learn Python step by step'],
+    description: 'A sensible Python learning order: output, variables, types, conditions, loops, functions, collections, and small programs.',
+    answer: 'Begin with printing output, variables, and basic data types. Then practice conditions and loops before writing functions. Once those ideas are familiar, work with lists and dictionaries, handle errors, and combine the pieces in small programs. Run each example, change its inputs, and explain the result in your own words.',
+    sections: [
+      { heading: 'Learn the basic building blocks', paragraphs: ['Start with print(), variables, strings, numbers, and Boolean values. These let you store information and see what a program is doing. Next, use if statements to choose between paths and loops to repeat work.'] },
+      { heading: 'Organize code into functions', paragraphs: ['Functions give a name to a task and let you reuse it. Practice parameters and return values with short examples before combining several functions into a larger program.'] },
+      { heading: 'Work with collections and errors', paragraphs: ['Lists and dictionaries help organize related values. Learn to read an error message and test edge cases such as an empty list or unexpected input. These habits help you debug as your programs grow.'] },
+    ],
+    faq: [
+      { question: 'Do I need to install Python before learning its basics?', answer: 'You can read examples without installing Python. To run programs locally, install a Python interpreter; a browser-based playground may also be available for supported runtimes.' },
+      { question: 'Should I memorize Python syntax?', answer: 'Focus on understanding and practicing common patterns. Looking up an exact method name is normal; being able to reason about the program matters more than memorizing every detail.' },
+    ],
+    related: [{ label: 'Open the Python reference', path: '/language/python' }, { label: 'Try the playground', path: '/playground' }],
+  },
+  {
+    slug: 'practice-javascript',
+    title: 'How can you practice JavaScript effectively?',
+    seoTitle: 'JavaScript Tutorials and Examples | CodeCache',
+    keyword: 'JavaScript tutorial for beginners',
+    relatedKeywords: ['JavaScript code examples', 'practice JavaScript online', 'JavaScript basics'],
+    description: 'Practice JavaScript by changing small examples, predicting their output, and connecting language basics to browser behavior.',
+    answer: 'Practice JavaScript with small programs you can change and run. Start with values, variables, conditions, loops, and functions, then use arrays and objects to organize data. Predict what an example will do before running it. When the basics feel familiar, connect them to browser events and the DOM.',
+    sections: [
+      { heading: 'Build fluency with the language basics', paragraphs: ['Use const for values you do not reassign and let when a value needs to change. Practice functions, comparisons, loops, arrays, and objects with short examples before adding a user interface.'] },
+      { heading: 'Use the browser as part of the practice', paragraphs: ['JavaScript can run in a browser, where it can respond to events and update a page. Learn what the DOM represents, select an element, and change one visible property in response to a button click.'] },
+      { heading: 'Debug with evidence', paragraphs: ['Read the first useful error message, inspect the values passed into a function, and reduce a failing example to the smallest case you can reproduce. Change one thing at a time so you can see which change mattered.'] },
+    ],
+    faq: [
+      { question: 'Can I learn JavaScript without learning HTML first?', answer: 'You can learn JavaScript values, functions, and logic on their own. To build interactive web pages, you will also need basic HTML and a working understanding of the DOM.' },
+      { question: 'What should I build while learning JavaScript?', answer: 'Start with a small task such as a counter, a list filter, or a form check. Keep each project small enough that you can explain the role of every part.' },
+    ],
+    related: [{ label: 'Open the JavaScript reference', path: '/language/javascript' }, { label: 'Practice in the playground', path: '/playground' }],
+  },
+  {
+    slug: 'how-programming-loops-work',
+    title: 'How do loops work in programming?',
+    seoTitle: 'Programming Loops Explained | CodeCache',
+    keyword: 'programming loops explained',
+    relatedKeywords: ['for loop examples', 'while loop explained', 'loops in Python'],
+    description: 'Understand for and while loops by looking at what repeats, when a loop stops, and how to avoid accidental infinite loops.',
+    answer: 'A loop repeats a block of code while a rule says to continue. A for loop is useful when processing items or a known sequence; a while loop repeats until a condition changes. Check the stopping condition and update each loop’s state so it cannot run forever by accident.',
+    sections: [
+      { heading: 'Use a for loop for a sequence', paragraphs: ['A for loop takes one item at a time from a sequence, such as a list. This makes it a natural fit when you want to process every item or repeat a known number of times.'] },
+      { heading: 'Use a while loop for a condition', paragraphs: ['A while loop keeps going as long as its condition is true. Make sure the loop body changes something that can eventually make the condition false.'] },
+      { heading: 'Trace a loop before running it', paragraphs: ['Write down the starting value, condition, and update for each pass. If the value never changes toward the stopping condition, the loop may be infinite. Test with a small input first.'] },
+    ],
+    faq: [
+      { question: 'What is the difference between for and while loops?', answer: 'A for loop is commonly used to process a sequence or a known range. A while loop repeats based on a condition and is useful when the number of repetitions is not known in advance.' },
+      { question: 'Why does a loop become infinite?', answer: 'An infinite loop happens when the condition remains true and the loop does not change the state needed to make it false. Check the condition and the update inside the loop.' },
+    ],
+    related: [{ label: 'Browse Python examples', path: '/language/python' }, { label: 'Browse C examples', path: '/language/c' }],
+  },
+  {
+    slug: 'remember-programming-syntax',
+    title: 'How can you remember programming syntax?',
+    seoTitle: 'Remember Programming Syntax | CodeCache',
+    keyword: 'how to remember programming syntax',
+    relatedKeywords: ['practice code examples', 'active recall programming', 'remember coding concepts'],
+    description: 'Remember coding concepts by recalling small patterns, changing examples, and revisiting mistakes instead of only rereading notes.',
+    answer: 'Do not rely on rereading examples alone. Hide the answer, try to write the pattern from memory, then compare it and correct one mistake. Revisit the same idea after a gap and use it with different values. This practice helps you recall when a pattern is useful, not just how it looks.',
+    sections: [
+      { heading: 'Try to recall before you look', paragraphs: ['After studying a small example, close it and recreate the important part. Compare your version with the reference and explain any difference. This reveals what you understand and what you only recognized while reading.'] },
+      { heading: 'Change the example', paragraphs: ['Use a different value, input, or condition and predict the new output. A pattern becomes easier to retrieve when you have used it in more than one situation.'] },
+      { heading: 'Keep notes that answer a question', paragraphs: ['Record the problem a pattern solves, one small example, and a mistake to watch for. Short notes organized around questions are easier to review than long copied code blocks.'] },
+    ],
+    faq: [
+      { question: 'Is it normal to look up syntax while programming?', answer: 'Yes. Programmers routinely consult documentation. Understanding what a construct does and when to use it is more valuable than recalling every punctuation detail.' },
+      { question: 'How often should I review a programming concept?', answer: 'Review it after a gap and try to recall it before reopening your notes. The right interval varies; return to concepts when you use them or notice that you have forgotten them.' },
+    ],
+    related: [{ label: 'Open the programming library', path: '/#languages' }, { label: 'Continue your learning path', path: '/learn' }],
+  },
+];

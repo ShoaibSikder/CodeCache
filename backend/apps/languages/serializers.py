@@ -11,13 +11,14 @@ class LanguageListSerializer(serializers.ModelSerializer):
     Serializer for listing languages (lightweight).
     """
     section_count = serializers.SerializerMethodField()
+    seo_lastmod = serializers.DateTimeField(read_only=True)
 
     class Meta:
         model = Language
         fields = [
             'id', 'name', 'slug', 'description',
             'category', 'icon', 'status', 'display_order',
-            'section_count', 'created_at'
+            'section_count', 'created_at', 'updated_at', 'seo_lastmod'
         ]
 
     def get_section_count(self, obj):

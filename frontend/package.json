@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:vercel": "vite build --mode vercel",
+    "build:vercel": "vite build --mode vercel && node scripts/generate-seo.mjs",
+    "seo:indexnow": "node scripts/submit-indexnow.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

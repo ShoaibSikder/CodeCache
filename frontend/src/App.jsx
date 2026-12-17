@@ -10,6 +10,8 @@ const SearchResults = lazy(() => import('./pages/SearchResults.jsx'));
 const Playground = lazy(() => import('./pages/Playground.jsx'));
 const SavedItems = lazy(() => import('./pages/SavedItems.jsx'));
 const LearningPath = lazy(() => import('./pages/LearningPath.jsx'));
+const GuidesIndex = lazy(() => import('./pages/Guides.jsx').then(({ GuidesIndex: Page }) => ({ default: Page })));
+const GuideArticle = lazy(() => import('./pages/Guides.jsx').then(({ GuideArticle: Page }) => ({ default: Page })));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
@@ -53,6 +55,8 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/language/:slug" element={<LanguagePage />} />
+          <Route path="/guides" element={<GuidesIndex />} />
+          <Route path="/guides/:slug" element={<GuideArticle />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/playground" element={<Playground />} />
           <Route path="/login" element={<AuthPage key="login" mode="login" />} />

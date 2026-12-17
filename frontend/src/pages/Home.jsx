@@ -71,12 +71,12 @@ export default function Home() {
         <div className="wrap relative grid items-center gap-7 py-10 sm:py-14 lg:grid-cols-[1fr_1.04fr] lg:gap-16 lg:py-[68px]">
           <div className="min-w-0">
             <h1>
-              Learn code.
+              Learn programming.
               <br />
               Recall it <em>faster.</em>
             </h1>
             <p className="mb-6 mt-4 max-w-[41ch] text-[17px] leading-relaxed text-muted sm:text-lg">
-              Search and run code snippets, or follow a learning path at your own pace.
+              Explore clear programming tutorials and code examples, then practice one concept at a time.
             </p>
             <div className="max-w-[490px]">
               <SearchBox />

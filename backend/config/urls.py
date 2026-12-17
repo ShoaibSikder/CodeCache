@@ -8,7 +8,7 @@ import logging
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.urls import include, path
 from django.views.decorators.http import require_GET, require_safe
 from groq import Groq
@@ -23,6 +23,11 @@ logger = logging.getLogger(__name__)
 AI_MAX_CODE_LENGTH = 40_000
 AI_MAX_LANGUAGE_LENGTH = 64
 AI_MAX_TOPIC_LENGTH = 500
+
+
+def robots_txt(request):
+    # The Render hostname serves the API and administration only; public site pages live on Vercel.
+    return HttpResponse('User-agent: *\nDisallow: /\n', content_type='text/plain; charset=utf-8')
 
 
 @require_safe
@@ -166,6 +171,7 @@ def _api_error(code, message):
 
 
 urlpatterns = [
+    path('robots.txt', robots_txt),
     path('', health_check),
     path('warmup/', warmup),
     path('admin/', admin.site.urls),

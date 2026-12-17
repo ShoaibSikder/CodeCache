@@ -8,7 +8,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { EmptyState, ErrorNote, PageSkeleton, BlockSkeleton, Deferred } from '../components/Skeleton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { contentAPI, learnAPI, errorMessage } from '../services/api.js';
-import { setPageTitle } from '../lib/site.js';
+import { breadcrumbSchema, setPageSEO } from '../lib/site.js';
 
 const Practice = lazy(() =>
   import('../components/Learning.jsx').then(({ Quiz, Notes, CodeDoctor }) => ({
@@ -162,8 +162,21 @@ export default function LanguagePage() {
     };
   }, [slug]);
   useEffect(() => {
-    if (lang) setPageTitle(lang.name);
-  }, [lang]);
+    if (!lang) return;
+    const descriptionSource = lang.description?.replace(/\s+/g, ' ').trim();
+    const description = descriptionSource
+      ? descriptionSource.length <= 155 ? descriptionSource : `${descriptionSource.slice(0, 152).trimEnd()}...`
+      : `Explore ${lang.name} topics, explanations, and code examples in the CodeCache programming reference.`;
+    const fullTitle = `${lang.name} Tutorials & Examples | CodeCache`;
+    const title = fullTitle.length <= 60 ? fullTitle : `${lang.name} | CodeCache`;
+    const path = `/language/${slug}`;
+    setPageSEO({
+      title,
+      description,
+      path,
+      schema: breadcrumbSchema([{ name: 'Home', path: '/' }, { name: lang.name, path }]),
+    });
+  }, [lang, slug]);
   useEffect(() => {
     if (!user) {
       setDone([]);
@@ -336,9 +349,14 @@ export default function LanguagePage() {
         </aside>
 
         <div className="min-w-0">
+          <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-sm text-muted">
+            <Link className="hover:text-brand hover:underline" to="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" className="text-ink">{lang.name}</span>
+          </nav>
           <h1 className="page-title mb-9 flex items-center gap-4">
             <LanguageMark slug={slug} />
-            {lang.name}
+            {lang.name} reference and examples
           </h1>
           {!subs.length && (
             <EmptyState

@@ -6,7 +6,8 @@ from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Max, Prefetch, Q
+from django.db.models.functions import Greatest
 
 from apps.common.permissions import IsAdmin
 from apps.content.models import Section, Subsection, ContentItem
@@ -34,7 +35,19 @@ class LanguageListView(APIView):
                     'sections',
                     filter=Q(sections__status='active'),
                     distinct=True,
-                )
+                ),
+                seo_lastmod=Greatest(
+                    'updated_at',
+                    Max('sections__updated_at', filter=Q(sections__status='active')),
+                    Max('sections__subsections__updated_at', filter=Q(
+                        sections__status='active', sections__subsections__status='active',
+                    )),
+                    Max('sections__subsections__content_items__updated_at', filter=Q(
+                        sections__status='active',
+                        sections__subsections__status='active',
+                        sections__subsections__content_items__status='active',
+                    )),
+                ),
             )
             .order_by('display_order', 'name')
         )

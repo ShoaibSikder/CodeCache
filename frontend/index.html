@@ -3,11 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="CodeCache: curated, editable code snippets. Copy, run and ship faster." />
-    <title>Home | CodeCache</title>
+    <meta name="description" content="Browse clear programming references, code examples, and learning paths. Explore Python, JavaScript, C, C++, Java, and more at your pace." />
+    <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#5f3eda" />
+    <title>Programming Tutorials &amp; Code Examples | CodeCache</title>
+    <link rel="canonical" href="https://codecachee.vercel.app/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CodeCache" />
+    <meta property="og:title" content="Programming Tutorials &amp; Code Examples | CodeCache" />
+    <meta property="og:description" content="Browse clear programming references, code examples, and learning paths. Explore Python, JavaScript, C, C++, Java, and more at your pace." />
+    <meta property="og:url" content="https://codecachee.vercel.app/" />
+    <meta property="og:image" content="https://codecachee.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CodeCache programming references and code examples" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Programming Tutorials &amp; Code Examples | CodeCache" />
+    <meta name="twitter:description" content="Browse clear programming references, code examples, and learning paths. Explore Python, JavaScript, C, C++, Java, and more at your pace." />
+    <meta name="twitter:image" content="https://codecachee.vercel.app/og-image.png" />
+    <script id="seo-jsonld" type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"CodeCache","url":"https://codecachee.vercel.app/","description":"Structured programming references, code examples, and a browser playground for practicing concepts.","logo":{"@type":"ImageObject","url":"https://codecachee.vercel.app/logo.png","width":512,"height":512}},{"@context":"https://schema.org","@type":"WebSite","name":"CodeCache","url":"https://codecachee.vercel.app/","description":"Structured programming references, code examples, and a browser playground for practicing concepts.","publisher":{"@type":"Organization","name":"CodeCache","url":"https://codecachee.vercel.app/"}}]</script>
+    <style>
+      .seo-fallback { max-width: 72rem; margin: 0 auto; padding: 3rem 1.25rem; color: #22212a; font: 16px/1.65 system-ui, sans-serif; }
+      .seo-fallback h1 { max-width: 18ch; margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.05; }
+      .seo-fallback h2 { margin: 2rem 0 .75rem; font-size: 1.5rem; }
+      .seo-fallback ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1.5rem; padding: 0; list-style: none; }
+      .seo-fallback a { color: #5638c8; text-decoration: underline; text-underline-offset: .15em; }
+      .seo-fallback p, .seo-fallback li { max-width: 70ch; }
+    </style>
     <script>
       try {
         var t = localStorage.getItem('cc_theme');
@@ -16,6 +40,17 @@
     </script>
   </head>
   <body>
+    <div id="seo-fallback">
+      <!--SEO_FALLBACK_START-->
+      <main class="seo-fallback">
+        <h1>Learn programming. Recall it faster.</h1>
+        <p>Explore clear programming references, code examples, and learning paths. Choose a language, study one concept at a time, and practice what you learn.</p>
+        <p><a href="/playground">Open the code playground</a> · <a href="/guides">Read programming guides</a></p>
+        <h2>Programming languages and topics</h2>
+        <p>Browse the CodeCache library for language references and examples.</p>
+      </main>
+      <!--SEO_FALLBACK_END-->
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
