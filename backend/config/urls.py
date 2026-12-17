@@ -10,7 +10,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_safe
 from groq import Groq
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -25,9 +25,14 @@ AI_MAX_LANGUAGE_LENGTH = 64
 AI_MAX_TOPIC_LENGTH = 500
 
 
-@require_GET
+@require_safe
 def health_check(request):
-    return JsonResponse({"service": "CodeCache API", "status": "ok"})
+    response = JsonResponse({"service": "CodeCache API", "status": "ok"})
+    if request.method == "HEAD":
+        content_length = len(response.content)
+        response.content = b""
+        response["Content-Length"] = str(content_length)
+    return response
 
 
 @require_GET
