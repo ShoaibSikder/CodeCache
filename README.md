@@ -364,7 +364,7 @@ All application endpoints are under `/api/v1/` unless noted.
 
 | Area | Methods and endpoints | Purpose |
 |---|---|---|
-| Health | `GET /`, `GET /warmup/` | Service health and warmup responses |
+| Health | `GET`/`HEAD /`, `GET`/`HEAD /warmup/` | Service health; warmup also performs a lightweight database check |
 | Authentication | `POST /auth/register/`, `/auth/login/`, `/auth/refresh/`, `/auth/logout/`; `GET /auth/profile/`; `POST /auth/password-change/` | Registration, JWT session, profile, and password operations |
 | Users | `GET /auth/users/`, `PATCH /auth/users/<id>/` | Protected user administration |
 | Public catalog | `GET /languages/`, `GET /languages/<slug>/` | List languages and fetch a language's content tree |

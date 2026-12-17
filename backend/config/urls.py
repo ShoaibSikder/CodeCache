@@ -8,9 +8,10 @@ import logging
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.db import DatabaseError, connection
 from django.http import HttpResponse, JsonResponse
 from django.urls import include, path
-from django.views.decorators.http import require_GET, require_safe
+from django.views.decorators.http import require_safe
 from groq import Groq
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -40,8 +41,15 @@ def health_check(request):
     return response
 
 
-@require_GET
+@require_safe
 def warmup(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+            cursor.fetchone()
+    except DatabaseError:
+        logger.exception('Warmup database check failed.')
+        return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "warm"})
 
 
