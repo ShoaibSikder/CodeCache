@@ -10,7 +10,8 @@ CodeCache combines a public learning site with a separately routed admin workspa
   <img src="https://img.shields.io/badge/React-18-149eca?logo=react&logoColor=white" alt="React 18" />
   <img src="https://img.shields.io/badge/Django-5-092e20?logo=django&logoColor=white" alt="Django 5" />
   <img src="https://img.shields.io/badge/Database-Supabase-3ecf8e?logo=supabase&logoColor=white" alt="Supabase PostgreSQL" />
-  <img src="https://img.shields.io/badge/License-not--specified-lightgrey" alt="No license specified" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
+</p>
 </p>
 
 ## Contents
